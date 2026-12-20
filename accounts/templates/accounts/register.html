@@ -1,135 +1,94 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BusBhai | Passenger Registration</title>
-
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
-
-        body {
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background: #f1f5f9;
-        }
-
-        .register-container {
-            width: 400px;
-            padding: 35px;
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-        }
-
-        h1 {
-            text-align: center;
-            color: #173b67;
-            margin-bottom: 10px;
-        }
-
-        .subtitle {
-            text-align: center;
-            color: #64748b;
-            margin-bottom: 25px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 7px;
-            color: #334155;
-            font-weight: bold;
-        }
-
-        input {
-            width: 100%;
-            padding: 12px;
-            margin-bottom: 18px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-        }
-
-        button {
-            width: 100%;
-            padding: 13px;
-            border: none;
-            border-radius: 6px;
-            background: #173b67;
-            color: white;
-            font-size: 16px;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: #24558e;
-        }
-
-        .message {
-            color: #dc2626;
-            margin-bottom: 15px;
-            text-align: center;
-        }
-
-        .login-link {
-            text-align: center;
-            margin-top: 20px;
-            color: #475569;
-        }
-
-        a {
-            color: #173b67;
-            text-decoration: none;
-            font-weight: bold;
-        }
-    </style>
+    <title>Create Account | BusBhai</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'images/icon.svg' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 
 <body>
 
-    <div class="register-container">
+    <main class="auth-layout">
 
-        <h1>BusBhai</h1>
-        <p class="subtitle">Create your passenger account</p>
+        <section class="auth-info">
+            <h1>Join BusBhai today</h1>
+            <p>Create a passenger account and start planning your next journey.</p>
+            <ul class="auth-points">
+                <li>Free passenger account</li>
+                <li>Simple and clear booking steps</li>
+                <li>Support when you need it</li>
+            </ul>
+        </section>
 
-        {% if messages %}
-        {% for message in messages %}
-        <p class="message">{{ message }}</p>
-        {% endfor %}
-        {% endif %}
+        <section class="auth-panel">
+            <div class="card auth-card">
 
-        <form method="POST">
-            {% csrf_token %}
+                <img class="auth-logo" src="{% static 'images/busbhai-logo.svg' %}" alt="BusBhai logo">
 
-            <label>Username</label>
-            <input type="text" name="username" required>
+                <h2>Create your account</h2>
+                <p class="auth-subtitle">It only takes a minute</p>
 
-            <label>Email</label>
-            <input type="email" name="email" required>
 
-            <label>Password</label>
-            <input type="password" name="password" required>
+                {% if messages %}
+                <div class="message-list">
+                    {% for message in messages %}
+                    <p class="message message--{{ message.tags }}" role="alert">{{ message }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
 
-            <label>Confirm Password</label>
-            <input type="password" name="confirm_password" required>
 
-            <button type="submit">Create Account</button>
-        </form>
+                <form method="POST" data-validate novalidate>
+                    {% csrf_token %}
 
-        <p class="login-link">
-            Already have an account?
-            <a href="{% url 'accounts:login' %}">Login</a>
-        </p>
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" name="username" autocomplete="username" required autofocus>
+                    </div>
 
-    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" autocomplete="email" required>
+                    </div>
 
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <div class="password-field">
+                            <input type="password" id="password" name="password" autocomplete="new-password"
+                                data-min-length="8" required>
+                            <button type="button" class="password-toggle" data-toggle-password="password"
+                                aria-label="Show password">Show</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirm_password">Confirm password</label>
+                        <div class="password-field">
+                            <input type="password" id="confirm_password" name="confirm_password"
+                                autocomplete="new-password" data-matches="password" required>
+                            <button type="button" class="password-toggle" data-toggle-password="confirm_password"
+                                aria-label="Show password">Show</button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">Create account</button>
+                </form>
+
+                <p class="auth-switch">
+                    Already have an account?
+                    <a href="{% url 'accounts:login' %}">Login</a>
+                </p>
+
+            </div>
+        </section>
+
+    </main>
+
+    <script src="{% static 'js/main.js' %}"></script>
 </body>
 
 </html>
