@@ -1,0 +1,371 @@
+﻿{% extends "accounts/base_passenger.html" %}
+{% load static %}
+
+{% block title %}Passenger Details | BusBhai{% endblock %}
+{% block page_name %}Passenger Details{% endblock %}
+
+{% block page_css %}
+<style>
+    .pd-page {
+        max-width: 1180px;
+        width: calc(100% - 40px);
+        margin: 35px auto;
+        color: #173B67;
+    }
+
+    .pd-heading {
+        margin-bottom: 24px;
+    }
+
+    .pd-heading h1 {
+        margin: 0 0 8px;
+        font-size: 28px;
+    }
+
+    .pd-heading p {
+        color: #68778b;
+        margin: 0;
+    }
+
+    .pd-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.7fr) minmax(280px, 0.9fr);
+        gap: 25px;
+        align-items: start;
+    }
+
+    .pd-card {
+        background: #fff;
+        border: 1px solid #e3e9f0;
+        border-radius: 14px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 15px rgba(23, 59, 103, 0.04);
+    }
+
+    .pd-card h2 {
+        font-size: 19px;
+        margin: 0 0 20px;
+    }
+
+    .pd-field {
+        margin-bottom: 17px;
+    }
+
+    .pd-field label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 7px;
+        font-size: 14px;
+    }
+
+    .pd-field input,
+    .pd-field select {
+        width: 100%;
+        box-sizing: border-box;
+        min-height: 45px;
+        border: 1px solid #d6dee8;
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 14px;
+        color: #173B67;
+        background: #fff;
+    }
+
+    .pd-field input:focus,
+    .pd-field select:focus {
+        outline: none;
+        border-color: #2878c7;
+        box-shadow: 0 0 0 3px rgba(40, 120, 199, 0.1);
+    }
+
+    .pd-passenger {
+        border: 1px solid #e3e9f0;
+        border-radius: 11px;
+        padding: 18px;
+        margin-bottom: 16px;
+        background: #fbfcfe;
+    }
+
+    .pd-passenger h3 {
+        font-size: 16px;
+        margin: 0 0 16px;
+    }
+
+    .pd-seat-tag {
+        display: inline-block;
+        background: #eaf3fc;
+        color: #1763a6;
+        border-radius: 6px;
+        padding: 4px 9px;
+        font-size: 12px;
+        font-weight: 700;
+        margin-left: 6px;
+    }
+
+    .pd-summary-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 11px 0;
+        border-bottom: 1px solid #edf0f4;
+        font-size: 14px;
+    }
+
+    .pd-summary-row:last-child {
+        border-bottom: none;
+    }
+
+    .pd-total {
+        font-size: 19px;
+        font-weight: 700;
+        color: #1268ad;
+    }
+
+    .pd-seat-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 12px 0;
+    }
+
+    .pd-seat-chip {
+        background: #eaf3fc;
+        color: #1763a6;
+        border-radius: 7px;
+        padding: 7px 11px;
+        font-weight: 700;
+        font-size: 13px;
+    }
+
+    .pd-notice {
+        background: #fff8e8;
+        border: 1px solid #f1d99b;
+        border-radius: 9px;
+        padding: 13px 15px;
+        color: #795817;
+        font-size: 13px;
+        line-height: 1.6;
+        margin-bottom: 18px;
+    }
+
+    .pd-button {
+        width: 100%;
+        border: none;
+        border-radius: 9px;
+        padding: 13px 18px;
+        background: #F58220;
+        color: white;
+        font-weight: 700;
+        font-size: 14px;
+        cursor: pointer;
+    }
+
+    .pd-button:hover {
+        background: #df6f12;
+    }
+
+    .pd-back {
+        display: inline-block;
+        margin-top: 14px;
+        color: #176bb3;
+        font-size: 14px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .pd-help {
+        font-size: 12px;
+        color: #758397;
+        margin-top: 5px;
+    }
+
+    @media (max-width: 800px) {
+        .pd-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .pd-page {
+            width: calc(100% - 28px);
+        }
+
+        .pd-card {
+            padding: 19px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="pd-page">
+
+    <div class="pd-heading">
+        <h1>Passenger Details</h1>
+        <p>Enter the contact and passenger information for your selected seats.</p>
+    </div>
+
+    <!-- Messages from Django, such as form errors -->
+    {% if messages %}
+    {% for message in messages %}
+    <div class="pd-notice" role="alert">{{ message }}</div>
+    {% endfor %}
+    {% endif %}
+
+    <div class="pd-layout">
+
+        <div>
+
+            <!-- One form: saves the details and opens payment -->
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="pd-card">
+
+                    <h2>Booking Contact Information</h2>
+
+                    <div class="pd-field">
+                        <label for="contact_name">Contact Name</label>
+                        <input type="text" id="contact_name" name="contact_name" value="{{ contact_name }}"
+                            maxlength="100" required>
+                    </div>
+
+                    <div class="pd-field">
+                        <label for="contact_phone">Contact Phone Number</label>
+                        <input type="tel" id="contact_phone" name="contact_phone" value="{{ contact_phone }}"
+                            placeholder="01712345678" required>
+                        <div class="pd-help">
+                            Enter a valid phone number for booking communication.
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="pd-card">
+
+                    <h2>Passenger Information</h2>
+
+                    {% for hold in holds %}
+
+                    <div class="pd-passenger">
+
+                        <h3>
+                            Passenger {{ forloop.counter }}
+                            <span class="pd-seat-tag">Seat {{ hold.seat.seat_number }}</span>
+                        </h3>
+
+                        <input type="hidden" name="seat_ids" value="{{ hold.seat_id }}">
+
+                        <div class="pd-field">
+                            <label for="passenger_name_{{ hold.seat_id }}">Passenger Full Name</label>
+                            <input type="text" id="passenger_name_{{ hold.seat_id }}"
+                                name="passenger_name_{{ hold.seat_id }}" value="{{ hold.saved_passenger_name }}"
+                                maxlength="100" required>
+                        </div>
+
+                        <div class="pd-field">
+                            <label for="passenger_gender_{{ hold.seat_id }}">Passenger Gender</label>
+
+                            <!-- data-selected keeps the chosen gender; the script below selects it -->
+                            <select id="passenger_gender_{{ hold.seat_id }}" name="passenger_gender_{{ hold.seat_id }}"
+                                data-selected="{{ hold.saved_passenger_gender }}" required>
+                                <option value="">Select gender</option>
+                                <option value="MALE">Male</option>
+                                <option value="FEMALE">Female</option>
+                                <option value="OTHER">Other</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <button type="submit" class="pd-button">Continue to Payment</button>
+
+            </form>
+
+            <a href="{% url 'bookings:select_seats' trip.id %}" class="pd-back">
+                ← Back to Seat Selection
+            </a>
+
+        </div>
+
+
+        <aside>
+
+            <div class="pd-card">
+
+                <h2>Booking Summary</h2>
+
+                <div class="pd-summary-row">
+                    <span>Bus</span>
+                    <strong>{{ trip.bus }}</strong>
+                </div>
+
+                <div class="pd-summary-row">
+                    <span>Route</span>
+                    <strong>{{ trip.route }}</strong>
+                </div>
+
+                <div class="pd-summary-row">
+                    <span>Departure</span>
+                    <strong>{{ trip.departure_time|date:"d M Y, h:i A" }}</strong>
+                </div>
+
+                <div class="pd-summary-row">
+                    <span>Arrival</span>
+                    <strong>{{ trip.arrival_time|date:"d M Y, h:i A" }}</strong>
+                </div>
+
+                <p><strong>Selected Seats</strong></p>
+
+                <div class="pd-seat-list">
+                    {% for hold in holds %}
+                    <span class="pd-seat-chip">{{ hold.seat.seat_number }}</span>
+                    {% endfor %}
+                </div>
+
+                <div class="pd-summary-row">
+                    <span>Total Passengers</span>
+                    <strong>{{ holds|length }}</strong>
+                </div>
+
+                <div class="pd-summary-row">
+                    <span>Fare per Seat</span>
+                    <strong>৳{{ trip.fare|floatformat:2 }}</strong>
+                </div>
+
+                <div class="pd-summary-row">
+                    <span>Total Fare</span>
+                    <span class="pd-total">৳{{ total_fare|floatformat:2 }}</span>
+                </div>
+
+            </div>
+
+            <div class="pd-notice">
+                <strong>Seat Hold Notice</strong><br>
+                Your seats are held until
+                {{ hold_expires_at|date:"d M Y, h:i A" }}.
+                Please complete your details and payment before then.
+            </div>
+
+        </aside>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+<script>
+
+    document.querySelectorAll('select[data-selected]').forEach(function (select) {
+        select.value = select.dataset.selected;
+    });
+</script>
+{% endblock %}

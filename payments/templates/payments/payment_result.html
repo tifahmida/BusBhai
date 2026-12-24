@@ -1,0 +1,448 @@
+{% extends "accounts/base_passenger.html" %}
+{% load static %}
+
+{% block title %}Payment Result | BusBhai{% endblock %}
+{% block page_name %}Payment Result{% endblock %}
+
+{% block page_css %}
+<style>
+    .pr-page {
+        max-width: 1000px;
+        width: calc(100% - 40px);
+        margin: 40px auto;
+        color: #173B67;
+    }
+
+    .pr-card {
+        background: white;
+        border: 1px solid #e3e9f0;
+        border-radius: 14px;
+        padding: 27px;
+        margin-bottom: 22px;
+        box-shadow: 0 4px 15px rgba(23, 59, 103, 0.04);
+    }
+
+    .pr-status {
+        text-align: center;
+        padding: 30px 20px;
+    }
+
+    .pr-icon {
+        width: 65px;
+        height: 65px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 17px;
+        font-size: 32px;
+        font-weight: 700;
+    }
+
+    .pr-success-icon {
+        color: #168451;
+        background: #e7f7ee;
+    }
+
+    .pr-fail-icon {
+        color: #c4423e;
+        background: #fff0ef;
+    }
+
+    .pr-status h1 {
+        font-size: 27px;
+        margin: 0 0 10px;
+    }
+
+    .pr-status p {
+        color: #6b7a8e;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    .pr-success-text {
+        color: #168451;
+    }
+
+    .pr-fail-text {
+        color: #c4423e;
+    }
+
+    .pr-card h2 {
+        font-size: 19px;
+        margin: 0 0 20px;
+    }
+
+    .pr-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 12px 0;
+        border-bottom: 1px solid #edf0f4;
+        font-size: 14px;
+    }
+
+    .pr-row:last-child {
+        border-bottom: none;
+    }
+
+    .pr-row strong {
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    .pr-ticket {
+        border: 1px solid #dce6ef;
+        border-radius: 11px;
+        padding: 19px;
+        margin-bottom: 15px;
+        background: #fbfcfe;
+    }
+
+    .pr-ticket h3 {
+        margin: 0 0 14px;
+        font-size: 16px;
+    }
+
+    .pr-ticket-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 8px 0;
+        font-size: 13px;
+        border-bottom: 1px solid #edf0f4;
+    }
+
+    .pr-ticket-row:last-of-type {
+        border-bottom: none;
+    }
+
+    .pr-ticket-row strong {
+        text-align: right;
+    }
+
+    .pr-ticket-button {
+        display: inline-block;
+        margin-top: 15px;
+        padding: 11px 16px;
+        background: #176bb3;
+        color: white;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .pr-ticket-button:hover {
+        background: #10558f;
+    }
+
+    .pr-notice {
+        border-radius: 9px;
+        padding: 14px 16px;
+        font-size: 13px;
+        line-height: 1.6;
+        margin-top: 17px;
+    }
+
+    .pr-success-notice {
+        background: #eaf8f0;
+        border: 1px solid #bde5cd;
+        color: #246b42;
+    }
+
+    .pr-fail-notice {
+        background: #fff5e8;
+        border: 1px solid #f1d7a7;
+        color: #795817;
+    }
+
+    .pr-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 20px;
+    }
+
+    .pr-button {
+        display: inline-block;
+        padding: 12px 19px;
+        border-radius: 8px;
+        background: #176bb3;
+        color: white;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .pr-button:hover {
+        background: #10558f;
+    }
+
+    .pr-secondary {
+        background: #eaf3fc;
+        color: #1763a6;
+    }
+
+    .pr-secondary:hover {
+        background: #d9eafa;
+    }
+
+    @media (max-width: 650px) {
+        .pr-page {
+            width: calc(100% - 28px);
+        }
+
+        .pr-card {
+            padding: 19px;
+        }
+
+        .pr-row,
+        .pr-ticket-row {
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .pr-row strong,
+        .pr-ticket-row strong {
+            text-align: left;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="pr-page">
+
+    {% if success %}
+
+    <div class="pr-card pr-status">
+
+        <div class="pr-icon pr-success-icon">
+            ✓
+        </div>
+
+        <h1 class="pr-success-text">
+            Payment Successful!
+        </h1>
+
+        <p>
+            Your payment has been received and your BusBhai
+            booking is confirmed.
+        </p>
+
+        <div class="pr-notice pr-success-notice">
+            Your e-ticket has been generated. You can download
+            the PDF ticket below.
+        </div>
+
+    </div>
+
+    {% else %}
+
+    <div class="pr-card pr-status">
+
+        <div class="pr-icon pr-fail-icon">
+            !
+        </div>
+
+        <h1 class="pr-fail-text">
+            Payment Failed
+        </h1>
+
+        <p>
+            Your payment could not be completed.
+            Your booking has not been confirmed.
+        </p>
+
+        <div class="pr-notice pr-fail-notice">
+            {% if booking.payment_deadline %}
+            Your booking remains pending until
+            {{ booking.payment_deadline|date:"d M Y, h:i A" }}.
+            You can retry payment before the deadline.
+            {% else %}
+            Your payment deadline is unavailable.
+            Please check your booking history.
+            {% endif %}
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    <div class="pr-card">
+
+        <h2>Booking Information</h2>
+
+        <div class="pr-row">
+            <span>Booking Reference</span>
+            <strong>
+                {{ booking.booking_reference|default:booking.id }}
+            </strong>
+        </div>
+
+        <div class="pr-row">
+            <span>Booking Status</span>
+            <strong>{{ booking.booking_status }}</strong>
+        </div>
+
+        <div class="pr-row">
+            <span>Passenger</span>
+            <strong>{{ booking.passenger_name }}</strong>
+        </div>
+
+        <div class="pr-row">
+            <span>Route</span>
+            <strong>{{ booking.trip.route }}</strong>
+        </div>
+
+        <div class="pr-row">
+            <span>Bus</span>
+            <strong>{{ booking.trip.bus }}</strong>
+        </div>
+
+        <div class="pr-row">
+            <span>Total Fare</span>
+            <strong>৳{{ booking.total_fare|floatformat:2 }}</strong>
+        </div>
+
+        {% if payment %}
+
+        <div class="pr-row">
+            <span>Payment Method</span>
+            <strong>{{ payment.get_payment_method_display }}</strong>
+        </div>
+
+        <div class="pr-row">
+            <span>Payment Status</span>
+            <strong>{{ payment.payment_status }}</strong>
+        </div>
+
+        <div class="pr-row">
+            <span>Transaction ID</span>
+            <strong>{{ payment.transaction_id }}</strong>
+        </div>
+
+        {% if payment.gateway_reference %}
+
+        <div class="pr-row">
+            <span>Gateway Reference</span>
+            <strong>{{ payment.gateway_reference }}</strong>
+        </div>
+
+        {% endif %}
+
+        {% if payment.paid_at %}
+
+        <div class="pr-row">
+            <span>Paid At</span>
+            <strong>
+                {{ payment.paid_at|date:"d M Y, h:i A" }}
+            </strong>
+        </div>
+
+        {% endif %}
+
+        {% endif %}
+
+    </div>
+
+
+    {% if success %}
+
+    <div class="pr-card">
+
+        <h2>Your E-Tickets</h2>
+
+        {% for ticket in tickets %}
+
+        <div class="pr-ticket">
+
+            <h3>
+                Ticket {{ forloop.counter }}
+            </h3>
+
+            <div class="pr-ticket-row">
+                <span>Ticket Number</span>
+                <strong>{{ ticket.ticket_number }}</strong>
+            </div>
+
+            <div class="pr-ticket-row">
+                <span>Passenger Name</span>
+                <strong>
+                    {{ ticket.booking_seat.passenger_name }}
+                </strong>
+            </div>
+
+            <div class="pr-ticket-row">
+                <span>Seat Number</span>
+                <strong>
+                    {{ ticket.booking_seat.seat.seat_number }}
+                </strong>
+            </div>
+
+            <div class="pr-ticket-row">
+                <span>Ticket Status</span>
+                <strong>{{ ticket.ticket_status }}</strong>
+            </div>
+
+            {% if ticket.ticket_status != "CANCELLED" %}
+
+            <a href="{% url 'bookings:download_ticket' ticket.ticket_number %}" class="pr-ticket-button">
+                Download PDF Ticket
+            </a>
+
+            {% else %}
+
+            <span class="pr-notice pr-fail-notice">
+                This ticket has been cancelled.
+            </span>
+
+            {% endif %}
+
+        </div>
+
+        {% empty %}
+
+        <p>
+            Your payment was successful, but no tickets
+            were found. Please contact the administrator.
+        </p>
+
+        {% endfor %}
+
+    </div>
+
+    {% endif %}
+
+
+    <div class="pr-actions">
+
+        {% if not success and booking.booking_status == "PENDING" %}
+
+        <a href="{% url 'payments:select_payment' booking.id %}" class="pr-button">
+            Retry Payment
+        </a>
+
+        {% endif %}
+
+        <a href="{% url 'accounts:booking_history' %}" class="pr-button pr-secondary">
+            View Booking History
+        </a>
+
+        <a href="{% url 'accounts:dashboard' %}" class="pr-button pr-secondary">
+            Go to Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/main.js' %}"></script>
+{% endblock %}

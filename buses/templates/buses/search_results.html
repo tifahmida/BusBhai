@@ -1,0 +1,559 @@
+{% extends "accounts/base_passenger.html" %}
+{% load static %}
+
+{% block title %}Available Bus Trips | BusBhai{% endblock %}
+{% block page_name %}Search Results{% endblock %}
+
+{% block page_css %}
+<style>
+    .results-page {
+        max-width: 1200px;
+        margin: 35px auto;
+        padding: 0 22px;
+        color: #173B67;
+    }
+
+    .results-summary {
+        background: #fff;
+        border: 1px solid #e5eaf0;
+        border-radius: 15px;
+        padding: 28px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, .045);
+        margin-bottom: 25px;
+    }
+
+    .results-summary-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .results-title {
+        font-size: 28px;
+        margin: 0 0 15px;
+        color: #173B67;
+    }
+
+    .route-display {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: 19px;
+        font-weight: 700;
+        color: #173B67;
+        margin-bottom: 15px;
+    }
+
+    .route-arrow {
+        color: #F58220;
+        flex-shrink: 0;
+    }
+
+    .results-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .meta-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: #f0f5fc;
+        color: #315b8b;
+        border-radius: 7px;
+        padding: 8px 12px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .results-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .trip-list {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .trip-card {
+        display: grid;
+        grid-template-columns: 1.1fr 2fr .9fr auto;
+        align-items: center;
+        gap: 22px;
+        background: #fff;
+        border: 1px solid #e5eaf0;
+        border-radius: 14px;
+        padding: 24px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, .035);
+    }
+
+    .trip-type {
+        display: inline-block;
+        background: #eaf2fd;
+        color: #1769c2;
+        padding: 5px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .trip-bus-name {
+        font-size: 19px;
+        margin: 0 0 7px;
+        color: #173B67;
+    }
+
+    .trip-bus-number {
+        font-size: 13px;
+        color: #667085;
+        margin: 0;
+    }
+
+    .trip-schedule {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        min-width: 0;
+    }
+
+    .trip-time {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        min-width: 85px;
+    }
+
+    .trip-time--end {
+        text-align: right;
+    }
+
+    .trip-time-value {
+        font-size: 19px;
+        font-weight: 700;
+        color: #173B67;
+    }
+
+    .trip-time-date {
+        font-size: 12px;
+        color: #667085;
+    }
+
+    .trip-time-place {
+        font-size: 13px;
+        font-weight: 600;
+        color: #315b8b;
+    }
+
+    .trip-line {
+        flex: 1;
+        min-width: 25px;
+        height: 2px;
+        background: #d7e2ef;
+        position: relative;
+    }
+
+    .trip-line::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        top: -4px;
+        width: 10px;
+        height: 10px;
+        border-top: 2px solid #F58220;
+        border-right: 2px solid #F58220;
+        transform: rotate(45deg);
+    }
+
+    .trip-fare {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .fare-label {
+        font-size: 12px;
+        color: #667085;
+    }
+
+    .fare-amount {
+        font-size: 22px;
+        font-weight: 800;
+        color: #173B67;
+    }
+
+    .trip-action {
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .results-note {
+        color: #667085;
+        font-size: 14px;
+        margin-top: 20px;
+        text-align: center;
+    }
+
+    .state-box {
+        background: #fff;
+        border: 1px solid #e5eaf0;
+        border-radius: 15px;
+        padding: 45px 25px;
+        text-align: center;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, .035);
+    }
+
+    .state-box--error {
+        border-color: #f1cccc;
+    }
+
+    .state-icon {
+        color: #1769c2;
+        margin-bottom: 15px;
+    }
+
+    .state-box h2 {
+        color: #173B67;
+        margin-bottom: 12px;
+    }
+
+    .state-text {
+        color: #667085;
+        line-height: 1.7;
+        max-width: 550px;
+        margin: 0 auto 22px;
+    }
+
+    .message--error {
+        color: #b42318;
+        background: #fef3f2;
+        padding: 12px;
+        border-radius: 8px;
+        margin: 15px auto 20px;
+        max-width: 550px;
+    }
+
+    @media(max-width: 950px) {
+        .trip-card {
+            grid-template-columns: 1fr 1.5fr;
+        }
+
+        .trip-fare {
+            grid-column: 1;
+        }
+
+        .trip-action {
+            grid-column: 2;
+        }
+    }
+
+    @media(max-width: 600px) {
+        .results-page {
+            padding: 0 14px;
+            margin-top: 22px;
+        }
+
+        .results-summary {
+            padding: 20px;
+        }
+
+        .results-title {
+            font-size: 23px;
+        }
+
+        .route-display {
+            font-size: 16px;
+        }
+
+        .trip-card {
+            grid-template-columns: 1fr;
+            gap: 20px;
+            padding: 19px;
+        }
+
+        .trip-action {
+            grid-column: 1;
+            justify-content: stretch;
+        }
+
+        .trip-action .btn {
+            width: 100%;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        .trip-fare {
+            grid-column: 1;
+        }
+
+        .results-actions {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<main class="results-page">
+
+
+
+    <section class="results-summary">
+
+        <div class="results-summary-top">
+
+            <div>
+
+                <h1 class="results-title">
+                    Available Bus Trips
+                </h1>
+
+                {% if origin and destination %}
+
+                <div class="route-display">
+
+                    <span>{{ origin }}</span>
+
+                    <svg class="route-arrow" width="28" height="28" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                        aria-hidden="true">
+
+                        <path d="M4 12h16M14 6l6 6-6 6" />
+
+                    </svg>
+
+                    <span>{{ destination }}</span>
+
+                </div>
+
+                {% endif %}
+
+                <div class="results-meta">
+
+                    {% if travel_date %}
+
+                    <span class="meta-chip">
+
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+
+                            <rect x="3" y="5" width="18" height="16" rx="2" />
+                            <path d="M3 10h18M8 3v4M16 3v4" />
+
+                        </svg>
+
+                        {{ travel_date }}
+
+                    </span>
+
+                    {% endif %}
+
+                    {% if searched and trips %}
+
+                    <span class="meta-chip">
+                        {{ trips|length }}
+                        trip{{ trips|length|pluralize }} found
+                    </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            <div class="results-actions">
+
+                <a class="btn btn-primary" href="{% url 'accounts:my_booking' %}">
+                    Search again
+                </a>
+
+                <a class="btn btn-outline" href="{% url 'accounts:dashboard' %}">
+                    Back to Dashboard
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+    {% if error_message %}
+
+    <section class="state-box state-box--error">
+
+        <div class="state-icon">
+
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+
+                <path d="M12 3L2 21h20L12 3z" />
+                <path d="M12 10v5M12 18h.01" />
+
+            </svg>
+
+        </div>
+
+        <h2>We could not complete your search</h2>
+
+        <div class="message--error" role="alert">
+            {{ error_message }}
+        </div>
+
+        <a class="btn btn-primary" href="{% url 'accounts:my_booking' %}">
+            Back to search
+        </a>
+
+    </section>
+
+
+
+    {% elif searched and trips %}
+
+    <section class="trip-list" aria-label="Available bus trips">
+
+        {% for trip in trips %}
+
+        <article class="trip-card">
+
+            <div class="trip-bus">
+
+                <span class="trip-type">
+                    {{ trip.bus.get_bus_type_display }}
+                </span>
+
+                <h2 class="trip-bus-name">
+                    {{ trip.bus.bus_name }}
+                </h2>
+
+                <p class="trip-bus-number">
+                    Bus No: {{ trip.bus.bus_number }}
+                </p>
+
+            </div>
+
+            <div class="trip-schedule">
+
+                <div class="trip-time">
+
+                    <span class="trip-time-value">
+                        {{ trip.departure_time|date:"h:i A" }}
+                    </span>
+
+                    <span class="trip-time-date">
+                        {{ trip.departure_time|date:"d M Y" }}
+                    </span>
+
+                    <span class="trip-time-place">
+                        {{ trip.route.starting_point }}
+                    </span>
+
+                </div>
+
+                <div class="trip-line" aria-hidden="true"></div>
+
+                <div class="trip-time trip-time--end">
+
+                    <span class="trip-time-value">
+                        {{ trip.arrival_time|date:"h:i A" }}
+                    </span>
+
+                    <span class="trip-time-date">
+                        {{ trip.arrival_time|date:"d M Y" }}
+                    </span>
+
+                    <span class="trip-time-place">
+                        {{ trip.route.destination }}
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="trip-fare">
+
+                <span class="fare-label">
+                    Ticket fare
+                </span>
+
+                <span class="fare-amount">
+                    &#2547; {{ trip.fare|floatformat:"-2"|default:trip.fare }}
+                </span>
+
+            </div>
+
+            <div class="trip-action">
+
+                <a class="btn btn-primary" href="{% url 'bookings:select_seats' trip.id %}">
+                    Select Seats
+                </a>
+
+            </div>
+
+        </article>
+
+        {% endfor %}
+
+    </section>
+
+    <p class="results-note">
+        Choose a trip and select your preferred available seats.
+    </p>
+
+
+
+    {% else %}
+
+    <section class="state-box">
+
+        <div class="state-icon">
+
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+
+                <circle cx="11" cy="11" r="7" />
+                <path d="M21 21l-4.3-4.3M8 11h6" />
+
+            </svg>
+
+        </div>
+
+        {% if searched %}
+
+        <h2>No buses found</h2>
+
+        <p class="state-text">
+            We could not find any trips for this route and date.
+            Try another date or different places.
+        </p>
+
+        {% else %}
+
+        <h2>Start your search</h2>
+
+        <p class="state-text">
+            Choose your starting point, destination and travel date
+            to see available buses.
+        </p>
+
+        {% endif %}
+
+        <a class="btn btn-primary" href="{% url 'accounts:my_booking' %}">
+            Back to search
+        </a>
+
+    </section>
+
+    {% endif %}
+
+</main>
+
+{% endblock %}

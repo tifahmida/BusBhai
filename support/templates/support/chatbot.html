@@ -1,0 +1,401 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>BusBhai AI Assistant</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <style>
+        /* Every selector starts with .chatbot-page so that general rules
+           in style.css (for buttons, links, headings) do not override these. */
+
+        /* ---------- Page layout ---------- */
+        .chatbot-page,
+        .chatbot-page * {
+            box-sizing: border-box;
+        }
+
+        .chatbot-page {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 24px 16px;
+        }
+
+        /* ---------- Back to Dashboard link ---------- */
+        .chatbot-page .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            width: auto;
+            margin: 0 0 16px;
+            padding: 8px 14px 8px 12px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            color: #334155;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.2;
+            text-decoration: none;
+            transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+        }
+
+        .chatbot-page .back-link:hover {
+            color: #1769e0;
+            border-color: #1769e0;
+            background: #f0f6ff;
+        }
+
+        .chatbot-page .back-link svg {
+            transition: transform 0.2s;
+        }
+
+        .chatbot-page .back-link:hover svg {
+            transform: translateX(-3px);
+        }
+
+        /* ---------- Chat card ---------- */
+        .chatbot-page .chatbot-container {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+        }
+
+        .chatbot-page .chatbot-header {
+            display: block;
+            margin: 0;
+            padding: 16px 20px;
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            border-top: 4px solid #1769e0;
+            text-align: left;
+        }
+
+        .chatbot-page .chatbot-header h2 {
+            margin: 0 0 2px;
+            font-size: 18px;
+            color: #0f172a;
+        }
+
+        .chatbot-page .chatbot-header p {
+            margin: 0;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        /* ---------- Messages ---------- */
+        .chatbot-page .chat-messages {
+            height: 420px;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: #f8fafc;
+        }
+
+        .chatbot-page .chat-message {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-size: 15px;
+            line-height: 1.55;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            flex-shrink: 0;
+        }
+
+        .chatbot-page .bot-message {
+            align-self: flex-start;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-bottom-left-radius: 4px;
+            color: #1f2937;
+        }
+
+        .chatbot-page .user-message {
+            align-self: flex-end;
+            background: #1769e0;
+            border-bottom-right-radius: 4px;
+            color: #ffffff;
+        }
+
+        .chatbot-page .chatbot-status {
+            padding: 8px 20px;
+            background: #f8fafc;
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        /* ---------- Input area ---------- */
+        .chatbot-page .chat-input-area {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            /* lines up the button with the textarea */
+            gap: 10px;
+            margin: 0;
+            padding: 12px 16px;
+            background: #ffffff;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .chatbot-page .chat-input-area textarea {
+            flex: 1;
+            min-width: 0;
+            height: 44px;
+            margin: 0;
+            padding: 10px 14px;
+            resize: none;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font: inherit;
+            font-size: 15px;
+            line-height: 22px;
+        }
+
+        .chatbot-page .chat-input-area textarea:focus {
+            outline: none;
+            border-color: #1769e0;
+            box-shadow: 0 0 0 3px rgba(23, 105, 224, 0.15);
+        }
+
+        .chatbot-page .send-button {
+            flex-shrink: 0;
+            width: auto;
+            height: 44px;
+            margin: 0;
+            padding: 0 18px;
+            border: none;
+            border-radius: 10px;
+            background: #1769e0;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .chatbot-page .send-button:hover:not(:disabled) {
+            background: #1257bd;
+        }
+
+        .chatbot-page .send-button:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+
+        .chatbot-page .send-button:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        /* Visible outline for keyboard users */
+        .chatbot-page .back-link:focus-visible,
+        .chatbot-page .send-button:focus-visible {
+            outline: 3px solid #93c5fd;
+            outline-offset: 2px;
+        }
+
+        /* ---------- Mobile ---------- */
+        @media (max-width: 600px) {
+            .chatbot-page {
+                padding: 12px 10px;
+            }
+
+            .chatbot-page .chat-messages {
+                height: 58vh;
+                padding: 14px;
+            }
+
+            .chatbot-page .chat-message {
+                max-width: 90%;
+            }
+
+            .chatbot-page .chat-input-area {
+                padding: 10px;
+                gap: 8px;
+            }
+
+            /* 16px stops iPhones from zooming in when typing */
+            .chatbot-page .chat-input-area textarea {
+                font-size: 16px;
+            }
+
+            .chatbot-page .send-button {
+                padding: 0 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="chatbot-page">
+
+        <!-- Link back to the Django dashboard -->
+        <a href="{% url 'accounts:dashboard' %}" class="back-link">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 12H5M11 18l-6-6 6-6" />
+            </svg>
+            Back to Dashboard
+        </a>
+
+        <section class="chatbot-container">
+
+            <header class="chatbot-header">
+                <h2>BusBhai AI Assistant</h2>
+                <p>Your friendly travel assistant in Bangladesh.</p>
+            </header>
+
+            <!-- Messages appear here. The text is not indented because
+                 "pre-wrap" would show those extra spaces on screen. -->
+            <div class="chat-messages" id="chatMessages" aria-live="polite">
+
+                <div class="chat-message bot-message">Hello! 👋 Welcome to BusBhai AI.
+
+                    I can help you with bus bookings, seats, payments, e-tickets and complaints.
+
+                    How can I help you today?</div>
+
+            </div>
+
+            <div class="chatbot-status" id="chatStatus">
+                Powered by Google Gemini
+            </div>
+
+            <form class="chat-input-area" id="chatForm">
+
+                {% csrf_token %}
+
+                <textarea id="chatInput" placeholder="Type your message..." aria-label="Your message" rows="1"
+                    maxlength="2000" required></textarea>
+
+                <button type="submit" id="sendButton" class="send-button">
+                    Send
+                </button>
+
+            </form>
+
+        </section>
+
+    </main>
+
+    <script>
+        // Get the page elements we need
+        const chatForm = document.getElementById('chatForm');
+        const chatInput = document.getElementById('chatInput');
+        const chatMessages = document.getElementById('chatMessages');
+        const sendButton = document.getElementById('sendButton');
+        const chatStatus = document.getElementById('chatStatus');
+
+        // Remembers the current chat between messages
+        let conversationId = null;
+
+        // Adds one message bubble to the chat
+        function addMessage(message, sender) {
+
+            const messageElement = document.createElement('div');
+
+            messageElement.classList.add('chat-message');
+
+            if (sender === 'user') {
+                messageElement.classList.add('user-message');
+            } else {
+                messageElement.classList.add('bot-message');
+            }
+
+            // textContent prevents HTML injection.
+            messageElement.textContent = message;
+
+            chatMessages.appendChild(messageElement);
+
+            // Scroll to the newest message
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Runs when the user presses Send
+        chatForm.addEventListener('submit', async function (event) {
+
+            event.preventDefault();
+
+            const message = chatInput.value.trim();
+
+            if (!message) {
+                return;
+            }
+
+            addMessage(message, 'user');
+
+            chatInput.value = '';
+
+            sendButton.disabled = true;
+            chatStatus.textContent = 'BusBhai AI is thinking...';
+
+            try {
+
+                const csrfToken = document.querySelector(
+                    '[name=csrfmiddlewaretoken]'
+                ).value;
+
+                // Send the message to Django; Django talks to Gemini
+                const response = await fetch(
+                    "{% url 'support:chatbot_message' %}",
+                    {
+                        method: 'POST',
+
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': csrfToken
+                        },
+
+                        body: JSON.stringify({
+                            message: message,
+                            conversation_id: conversationId
+                        })
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(
+                        data.error || 'Unable to get a response.'
+                    );
+                }
+
+                conversationId = data.conversation_id;
+
+                addMessage(data.reply, 'bot');
+
+                chatStatus.textContent = 'Powered by Google Gemini';
+
+            } catch (error) {
+
+                addMessage(
+                    'Sorry! Something went wrong. Please try again.',
+                    'bot'
+                );
+
+                chatStatus.textContent = error.message;
+
+            } finally {
+
+                sendButton.disabled = false;
+                chatInput.focus();
+
+            }
+
+        });
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,379 @@
+{% extends "accounts/base_passenger.html" %}
+{% load static %}
+
+{% block title %}Submit a Complaint | BusBhai{% endblock %}
+{% block page_name %}Submit Complaint{% endblock %}
+
+{% block base_css %}
+{% endblock %}
+
+{% block page_css %}
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f7fb;
+        color: #243247;
+        min-height: 100vh;
+    }
+
+
+    .container {
+        max-width: 900px;
+        margin: 45px auto;
+        padding: 0 20px;
+    }
+
+    .page-heading {
+        margin-bottom: 25px;
+    }
+
+    .page-heading h1 {
+        font-size: 32px;
+        margin-bottom: 10px;
+    }
+
+    .page-heading p {
+        color: #68778a;
+        font-size: 16px;
+        line-height: 1.6;
+    }
+
+
+    .info-banner {
+        background: #eaf2ff;
+        border-left: 5px solid #2563eb;
+        padding: 17px 20px;
+        border-radius: 8px;
+        margin-bottom: 25px;
+        line-height: 1.6;
+        font-size: 14px;
+    }
+
+
+    .form-card {
+        background: white;
+        border-radius: 14px;
+        padding: 32px;
+        box-shadow: 0 5px 22px rgba(11, 31, 58, 0.07);
+    }
+
+    .form-card h2 {
+        color: #0B1F3A;
+        font-size: 23px;
+        margin-bottom: 8px;
+    }
+
+    .form-subtitle {
+        color: #718096;
+        font-size: 14px;
+        margin-bottom: 27px;
+    }
+
+    .form-group {
+        margin-bottom: 23px;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: bold;
+        font-size: 15px;
+        margin-bottom: 9px;
+        color: #26374a;
+    }
+
+    .required {
+        color: #dc3545;
+    }
+
+    .optional {
+        color: #8492a6;
+        font-size: 13px;
+        font-weight: normal;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 13px 14px;
+        border: 1px solid #d6deea;
+        border-radius: 8px;
+        font-size: 15px;
+        font-family: Arial, sans-serif;
+        background: white;
+        color: #26374a;
+        outline: none;
+    }
+
+    .form-control:focus {
+        border-color: #F58220;
+        box-shadow: 0 0 0 3px rgba(245, 130, 32, 0.12);
+    }
+
+    textarea.form-control {
+        resize: vertical;
+        min-height: 130px;
+    }
+
+    .help-text {
+        color: #8190a3;
+        font-size: 13px;
+        margin-top: 7px;
+        line-height: 1.5;
+    }
+
+    .amount-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+    }
+
+
+    .error-box {
+        background: #fff0f0;
+        border: 1px solid #f2b8b8;
+        color: #b42318;
+        padding: 13px 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-size: 14px;
+    }
+
+    .field-error {
+        color: #c62828;
+        font-size: 13px;
+        margin-top: 7px;
+    }
+
+
+    .button-group {
+        display: flex;
+        gap: 13px;
+        margin-top: 28px;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        padding: 13px 23px;
+        border-radius: 8px;
+        border: none;
+        font-size: 15px;
+        font-weight: bold;
+        text-decoration: none;
+        cursor: pointer;
+        text-align: center;
+    }
+
+    .btn-primary {
+        background: #F58220;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #df7012;
+    }
+
+    .btn-secondary {
+        background: #edf1f6;
+        color: #34445a;
+    }
+
+    .btn-secondary:hover {
+        background: #dfe6ef;
+    }
+
+
+    @media (max-width: 650px) {
+
+        .page-heading h1 {
+            font-size: 27px;
+        }
+
+        .form-card {
+            padding: 22px 18px;
+        }
+
+        .amount-grid {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+
+        .button-group {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+
+<main class="container">
+
+    <div class="page-heading">
+
+        <h1>Submit a Complaint</h1>
+
+        <p>
+            We are here to help. If you experienced an issue with
+            your booking, payment, or fare, please tell us about it.
+        </p>
+
+    </div>
+
+
+
+    <div class="info-banner">
+
+        <strong>Before submitting:</strong>
+
+        Please provide accurate information so our support team
+        can investigate your complaint and respond appropriately.
+
+    </div>
+
+
+
+    <section class="form-card">
+
+        <h2>Complaint Information</h2>
+
+        <p class="form-subtitle">
+            Fields marked with <span class="required">*</span> are required.
+        </p>
+
+
+        {% if form.non_field_errors %}
+
+        <div class="error-box">
+            {{ form.non_field_errors }}
+        </div>
+
+        {% endif %}
+
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+
+
+            <div class="form-group">
+
+                <label for="{{ form.category.id_for_label }}">
+                    Complaint Category <span class="required">*</span>
+                </label>
+
+                {{ form.category }}
+
+                {% for error in form.category.errors %}
+                <div class="field-error">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+
+
+
+            <div class="form-group">
+
+                <label for="{{ form.booking.id_for_label }}">
+                    Related Booking <span class="optional">(Optional)</span>
+                </label>
+
+                {{ form.booking }}
+
+                <p class="help-text">
+                    Select the booking related to your complaint, if applicable.
+                </p>
+
+                {% for error in form.booking.errors %}
+                <div class="field-error">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+
+
+
+            <div class="form-group">
+
+                <label for="{{ form.description.id_for_label }}">
+                    Describe Your Complaint <span class="required">*</span>
+                </label>
+
+                {{ form.description }}
+
+                <p class="help-text">
+                    Explain what happened and provide relevant details.
+                </p>
+
+                {% for error in form.description.errors %}
+                <div class="field-error">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+
+
+
+            <div class="amount-grid">
+
+                <div class="form-group">
+
+                    <label for="{{ form.reported_amount.id_for_label }}">
+                        Amount Charged <span class="optional">(Optional)</span>
+                    </label>
+
+                    {{ form.reported_amount }}
+
+                    {% for error in form.reported_amount.errors %}
+                    <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="{{ form.expected_amount.id_for_label }}">
+                        Expected Amount <span class="optional">(Optional)</span>
+                    </label>
+
+                    {{ form.expected_amount }}
+
+                    {% for error in form.expected_amount.errors %}
+                    <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+
+
+            <div class="button-group">
+
+                <button type="submit" class="btn btn-primary">
+                    Submit Complaint
+                </button>
+
+                <a href="{% url 'support:my_complaints' %}" class="btn btn-secondary">
+                    View My Complaints
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+{% endblock %}

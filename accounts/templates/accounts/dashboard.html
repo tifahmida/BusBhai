@@ -1,174 +1,148 @@
+{% extends "accounts/base_passenger.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard | BusBhai</title>
-    <link rel="icon" type="image/svg+xml" href="{% static 'images/icon.svg' %}">
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
-</head>
+{% block title %}Dashboard | BusBhai{% endblock %}
+{% block page_name %}Dashboard{% endblock %}
 
-<body>
-
-
-    <header class="site-header">
-        <div class="nav-container">
-
-            <a class="nav-logo" href="{% url 'accounts:dashboard' %}">
-                <img src="{% static 'images/busbhai-logo.svg' %}" alt="BusBhai home">
-            </a>
-
-            <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false"
-                aria-controls="nav-menu">
-                <span class="nav-toggle-bar"></span>
-                <span class="nav-toggle-bar"></span>
-                <span class="nav-toggle-bar"></span>
-            </button>
-
-            <nav class="nav-menu" id="nav-menu">
-                <a class="nav-link" href="#search">Search Buses</a>
-                <a class="nav-link" href="#services">My Services</a>
-                <a class="nav-link" href="#profile">Profile</a>
-                <span class="nav-user">{{ request.user.username }}</span>
-                <a class="btn btn-outline" href="{% url 'accounts:logout' %}">Logout</a>
-            </nav>
-
-        </div>
-    </header>
-
-    <main class="page">
+{% block page_css %}
+<style>
+    .support-actions {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
 
 
-        <section class="welcome">
+    .floating-ai-button {
+        position: fixed;
+        right: 24px;
+        bottom: 24px;
+        z-index: 999;
+        padding: 13px 20px;
+        border-radius: 50px;
+        background: #1769e0;
+        color: #fff;
+        text-decoration: none;
+        font-weight: 600;
+    }
 
-            <h1>Welcome, {{ request.user.username }}!</h1>
-            <p>Plan your next journey from your passenger dashboard.</p>
-        </section>
-
-        {% if messages %}
-        <div class="message-list">
-            {% for message in messages %}
-            <p class="message message--{{ message.tags }}" role="alert">{{ message }}</p>
-            {% endfor %}
-        </div>
-        {% endif %}
+    .floating-ai-button:hover {
+        background: #0f55bd;
+        color: #fff;
+    }
+</style>
+{% endblock %}
 
 
-        <section class="section" id="search">
-            <h2 class="section-title">Search Buses</h2>
+{% block content %}
+
+<main class="page">
 
 
-            <form class="card" id="search-form" novalidate>
-                <div class="search-grid">
 
-                    <div class="form-group">
-                        <label for="origin">Starting point</label>
-                        <input type="text" id="origin" name="origin" placeholder="e.g. Sylhet" required>
-                    </div>
+    <section class="welcome">
+        <h1>Welcome, {{ request.user.username }}!</h1>
+        <p>Plan your next journey from your passenger dashboard.</p>
+    </section>
 
-                    <div class="form-group">
-                        <label for="destination">Destination</label>
-                        <input type="text" id="destination" name="destination" placeholder="e.g. Dhaka" required>
-                    </div>
 
-                    <div class="form-group">
-                        <label for="travel_date">Travel date</label>
-                        <input type="date" id="travel_date" name="travel_date" required>
-                    </div>
 
-                    <button type="submit" class="btn btn-primary">Search Buses</button>
+
+    {% if messages %}
+    <div class="message-list">
+        {% for message in messages %}
+        <p class="message message--{{ message.tags }}" role="alert">{{ message }}</p>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+
+
+
+    <section class="section" id="search">
+
+        <h2 class="section-title">Search Buses</h2>
+
+        <form class="card" id="search-form" action="{% url 'buses:search_trips' %}" method="GET" novalidate>
+            <div class="search-grid">
+
+                <div class="form-group">
+                    <label for="origin">Starting point</label>
+                    <input type="text" id="origin" name="origin" placeholder="e.g. Sylhet" required>
                 </div>
 
-                <p class="message message--info search-notice" id="search-notice" hidden>
-                    Your details look good, but bus search is not connected yet.
-                    It will work once the buses backend is ready.
-                </p>
-            </form>
-        </section>
+                <div class="form-group">
+                    <label for="destination">Destination</label>
+                    <input type="text" id="destination" name="destination" placeholder="e.g. Dhaka" required>
+                </div>
 
+                <div class="form-group">
+                    <label for="travel_date">Travel date</label>
+                    <input type="date" id="travel_date" name="travel_date" required>
+                </div>
 
-        <section class="section" id="services">
-            <h2 class="section-title">My Services</h2>
-
-            <div class="card-grid">
-
-
-                <article class="card feature-card">
-                    <span class="badge">Coming soon</span>
-                    <h3>My Bookings</h3>
-                    <p>See your current reservations and journey details.</p>
-                    <span class="btn btn-disabled" aria-disabled="true">Not available yet</span>
-                </article>
-
-
-                <article class="card feature-card">
-                    <span class="badge">Coming soon</span>
-                    <h3>My Tickets</h3>
-                    <p>Open and download your bus tickets.</p>
-                    <span class="btn btn-disabled" aria-disabled="true">Not available yet</span>
-                </article>
-
-
-                <article class="card feature-card">
-                    <span class="badge">Coming soon</span>
-                    <h3>Booking History</h3>
-                    <p>Look back at your past journeys.</p>
-                    <span class="btn btn-disabled" aria-disabled="true">Not available yet</span>
-                </article>
-
-
-                <article class="card feature-card">
-                    <span class="badge">Coming soon</span>
-                    <h3>Support</h3>
-                    <p>Report a problem or send a complaint.</p>
-                    <span class="btn btn-disabled" aria-disabled="true">Not available yet</span>
-                </article>
+                <button type="submit" class="btn btn-primary">Search Buses</button>
 
             </div>
-        </section>
+        </form>
+
+    </section>
 
 
-        <section class="section" id="profile">
-            <h2 class="section-title">My Profile</h2>
 
-            <div class="card profile-card">
+    <section class="section" id="services">
 
-                <div class="avatar">{{ request.user.username|first|upper }}</div>
+        <h2 class="section-title">My Services</h2>
 
-                <dl class="profile-details">
-                    <dt>Username</dt>
-                    <dd>{{ request.user.username }}</dd>
-
-                    <dt>Email</dt>
-
-                    <dd>{{ request.user.email|default:"Not provided" }}</dd>
+        <div class="card-grid">
 
 
-                    {% with profile=request.user.userprofile %}
-                    {% if profile %}
-                    <dt>Account type</dt>
-                    <dd>{{ profile.get_role_display }}</dd>
 
-                    {% if profile.phone %}
-                    <dt>Phone</dt>
-                    <dd>{{ profile.phone }}</dd>
-                    {% endif %}
-                    {% endif %}
-                    {% endwith %}
-                </dl>
-            </div>
-        </section>
+            <article class="card feature-card">
+                <span class="badge">Available</span>
+                <h3>My Bookings</h3>
+                <p>Search buses, select your seats and book your ticket. You can also view your booking history.</p>
+                <a href="{% url 'accounts:my_booking' %}" class="btn btn-primary">View My Bookings</a>
+            </article>
 
-    </main>
 
-    <footer class="site-footer">
 
-        &copy; {% now "Y" %} BusBhai &middot; Travel Smart. Travel Together.
-    </footer>
 
-    <script src="{% static 'js/main.js' %}"></script>
-</body>
+            <article class="card feature-card">
+                <span class="badge">Available</span>
+                <h3>My Tickets</h3>
+                <p>View your electronic tickets, scan your QR code and download PDF tickets.</p>
+                <a href="{% url 'accounts:my_tickets' %}" class="btn btn-primary">View My Tickets</a>
+            </article>
 
-</html>
+
+
+
+            <article class="card feature-card support-card">
+                <span class="badge">Available</span>
+                <h3>Support &amp; Complaints</h3>
+                <p>Submit a complaint or check the status of your previous complaints.</p>
+                <div class="support-actions">
+                    <a href="{% url 'support:submit_complaint' %}" class="btn btn-primary">Submit a Complaint</a>
+                    <a href="{% url 'support:my_complaints' %}" class="btn btn-outline">View My Complaints</a>
+                </div>
+            </article>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+
+
+<a href="{% url 'support:chatbot' %}" class="floating-ai-button">🤖 Chat with BusBhai AI</a>
+
+{% endblock %}
+
+
+{% block scripts %}
+<script src="{% static 'js/main.js' %}"></script>
+{% endblock %}

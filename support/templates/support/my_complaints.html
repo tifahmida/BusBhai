@@ -1,0 +1,503 @@
+{% extends "accounts/base_passenger.html" %}
+{% load static %}
+
+{% block title %}My Complaints | BusBhai{% endblock %}
+{% block page_name %}My Complaints{% endblock %}
+
+{% block base_css %}
+{% endblock %}
+
+{% block page_css %}
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f7fb;
+        color: #243247;
+        min-height: 100vh;
+    }
+
+
+    .container {
+        max-width: 1100px;
+        margin: 45px auto;
+        padding: 0 20px;
+    }
+
+
+    .page-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+        margin-bottom: 28px;
+    }
+
+    .page-heading h1 {
+        font-size: 32px;
+        margin-bottom: 9px;
+    }
+
+    .page-heading p {
+        color: #718096;
+        font-size: 15px;
+        line-height: 1.6;
+    }
+
+    .new-complaint-btn {
+        display: inline-block;
+        background: #F58220;
+        color: white;
+        text-decoration: none;
+        padding: 13px 20px;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: bold;
+    }
+
+    .new-complaint-btn:hover {
+        background: #df7012;
+    }
+
+
+    .message {
+        padding: 14px 17px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-size: 14px;
+    }
+
+    .message.success {
+        background: #e8f7ed;
+        color: #176b36;
+        border: 1px solid #b9e5c8;
+    }
+
+    .message.error {
+        background: #fff0f0;
+        color: #b42318;
+        border: 1px solid #f2b8b8;
+    }
+
+    .message.info {
+        background: #eaf2ff;
+        color: #2456a6;
+        border: 1px solid #c8dcff;
+    }
+
+
+    .complaint-count {
+        color: #64748b;
+        font-size: 15px;
+        margin-bottom: 20px;
+    }
+
+    .complaint-count strong {
+        color: #0B1F3A;
+    }
+
+
+    .complaint-card {
+        background: white;
+        border-radius: 13px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 18px rgba(11, 31, 58, 0.06);
+        overflow: hidden;
+        border: 1px solid #e9eef5;
+    }
+
+    .complaint-header {
+        padding: 22px 25px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        border-bottom: 1px solid #edf1f6;
+    }
+
+    .complaint-number {
+        color: #0B1F3A;
+        font-size: 18px;
+        font-weight: bold;
+        margin-bottom: 7px;
+    }
+
+    .complaint-date {
+        color: #8190a3;
+        font-size: 13px;
+    }
+
+
+    .status-badge {
+        padding: 8px 13px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+        white-space: nowrap;
+    }
+
+    .status-pending {
+        background: #fff3d6;
+        color: #946200;
+    }
+
+    .status-under-review {
+        background: #e7efff;
+        color: #2855a6;
+    }
+
+    .status-resolved {
+        background: #e5f7eb;
+        color: #19713a;
+    }
+
+    .status-rejected {
+        background: #ffe8e8;
+        color: #b42318;
+    }
+
+
+    .complaint-body {
+        padding: 23px 25px;
+    }
+
+    .detail-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+        margin-bottom: 22px;
+    }
+
+    .detail-item label {
+        display: block;
+        color: #8996a8;
+        font-size: 12px;
+        font-weight: bold;
+        text-transform: uppercase;
+        margin-bottom: 7px;
+    }
+
+    .detail-item p {
+        color: #26374a;
+        font-size: 15px;
+        font-weight: bold;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    .description-section {
+        background: #f7f9fc;
+        border-radius: 9px;
+        padding: 17px;
+        margin-bottom: 20px;
+    }
+
+    .description-section h3 {
+        color: #0B1F3A;
+        font-size: 15px;
+        margin-bottom: 9px;
+    }
+
+    .description-section p {
+        color: #536276;
+        font-size: 14px;
+        line-height: 1.7;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+
+    .admin-response {
+        background: #edf7ff;
+        border-left: 4px solid #2684d9;
+        padding: 17px;
+        border-radius: 7px;
+    }
+
+    .admin-response h3 {
+        color: #15538b;
+        font-size: 15px;
+        margin-bottom: 9px;
+    }
+
+    .admin-response p {
+        color: #365b79;
+        font-size: 14px;
+        line-height: 1.7;
+        white-space: pre-wrap;
+    }
+
+    .admin-response .waiting-response {
+        color: #8794a5;
+        font-style: italic;
+    }
+
+
+    .empty-state {
+        background: white;
+        border-radius: 13px;
+        padding: 55px 25px;
+        text-align: center;
+    }
+
+    .empty-icon {
+        font-size: 48px;
+        margin-bottom: 18px;
+    }
+
+    .empty-state h2 {
+        color: #0B1F3A;
+        font-size: 23px;
+        margin-bottom: 10px;
+    }
+
+    .empty-state p {
+        color: #8190a3;
+        font-size: 15px;
+        line-height: 1.6;
+        margin-bottom: 22px;
+    }
+
+
+    @media (max-width: 650px) {
+
+        .page-heading h1 {
+            font-size: 27px;
+        }
+
+        .new-complaint-btn {
+            width: 100%;
+            text-align: center;
+        }
+
+        .detail-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+
+<main class="container">
+
+
+    <div class="page-heading">
+
+        <div>
+            <h1>My Complaints</h1>
+
+            <p>
+                Track your complaints and check responses from the BusBhai support team.
+            </p>
+        </div>
+
+        <a href="{% url 'support:submit_complaint' %}" class="new-complaint-btn">
+            + Submit New Complaint
+        </a>
+
+    </div>
+
+
+
+    {% if messages %}
+    {% for message in messages %}
+
+    <div class="message {{ message.tags }}">
+        {{ message }}
+    </div>
+
+    {% endfor %}
+    {% endif %}
+
+
+
+    <div class="complaint-count">
+
+        You have submitted
+        <strong>{{ complaints|length }}</strong>
+        complaint{{ complaints|length|pluralize }}.
+
+    </div>
+
+
+
+    {% for complaint in complaints %}
+
+    <article class="complaint-card">
+
+
+        <div class="complaint-header">
+
+            <div>
+
+                <div class="complaint-number">
+                    Complaint #{{ complaint.id }}
+                </div>
+
+                <div class="complaint-date">
+                    Submitted on {{ complaint.created_at|date:"d M Y, h:i A" }}
+                </div>
+
+            </div>
+
+
+
+            {% if complaint.complaint_status == 'PENDING' %}
+
+            <span class="status-badge status-pending">
+                Pending
+            </span>
+
+            {% elif complaint.complaint_status == 'UNDER_REVIEW' %}
+
+            <span class="status-badge status-under-review">
+                Under Review
+            </span>
+
+            {% elif complaint.complaint_status == 'RESOLVED' %}
+
+            <span class="status-badge status-resolved">
+                Resolved
+            </span>
+
+            {% elif complaint.complaint_status == 'REJECTED' %}
+
+            <span class="status-badge status-rejected">
+                Rejected
+            </span>
+
+            {% endif %}
+
+        </div>
+
+
+
+        <div class="complaint-body">
+
+            <div class="detail-grid">
+
+                <div class="detail-item">
+
+                    <label>Complaint Category</label>
+
+                    <p>{{ complaint.get_category_display }}</p>
+
+                </div>
+
+
+                <div class="detail-item">
+
+                    <label>Related Booking</label>
+
+                    <p>
+                        {% if complaint.booking %}
+                        {{ complaint.booking.booking_reference }}
+                        {% else %}
+                        Not specified
+                        {% endif %}
+                    </p>
+
+                </div>
+
+
+                <div class="detail-item">
+
+                    <label>Amount Charged</label>
+
+                    <p>
+                        {% if complaint.reported_amount != None %}
+                        ৳{{ complaint.reported_amount|floatformat:2 }}
+                        {% else %}
+                        Not provided
+                        {% endif %}
+                    </p>
+
+                </div>
+
+
+                <div class="detail-item">
+
+                    <label>Expected Amount</label>
+
+                    <p>
+                        {% if complaint.expected_amount != None %}
+                        ৳{{ complaint.expected_amount|floatformat:2 }}
+                        {% else %}
+                        Not provided
+                        {% endif %}
+                    </p>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="description-section">
+
+                <h3>Your Complaint</h3>
+
+                <p>{{ complaint.description }}</p>
+
+            </div>
+
+
+
+            <div class="admin-response">
+
+                <h3>Support Team Response</h3>
+
+                {% if complaint.admin_response %}
+
+                <p>{{ complaint.admin_response }}</p>
+
+                {% else %}
+
+                <p class="waiting-response">
+                    Your complaint is waiting for a response from our support team.
+                </p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </article>
+
+    {% empty %}
+
+
+    <div class="empty-state">
+
+        <div class="empty-icon">📩</div>
+
+        <h2>No Complaints Yet</h2>
+
+        <p>
+            You haven't submitted any complaints.
+            If you experience a booking, payment, or fare issue,
+            you can submit a complaint here.
+        </p>
+
+        <a href="{% url 'support:submit_complaint' %}" class="new-complaint-btn">
+            Submit Your First Complaint
+        </a>
+
+    </div>
+
+    {% endfor %}
+
+</main>
+
+{% endblock %}

@@ -74,6 +74,12 @@ class Booking(models.Model):
         decimal_places=2
     )
 
+    # Deadline for completing an online payment.
+    payment_deadline = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):

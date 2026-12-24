@@ -23,11 +23,17 @@ function showFieldError(input, message) {
 
 function clearFieldError(input) {
     const group = getFieldGroup(input);
+
+    if (!group) {
+        return;
+    }
+
     const errorElement = group.querySelector('.field-error');
 
     if (errorElement) {
         errorElement.remove();
     }
+
     input.classList.remove('is-invalid');
 }
 
@@ -147,8 +153,10 @@ function getTodayAsText() {
     return year + '-' + month + '-' + day;
 }
 
+
 function setupSearchForm() {
     const form = document.getElementById('search-form');
+
     if (!form) {
         return;
     }
@@ -156,45 +164,63 @@ function setupSearchForm() {
     const fromInput = document.getElementById('origin');
     const toInput = document.getElementById('destination');
     const dateInput = document.getElementById('travel_date');
-    const notice = document.getElementById('search-notice');
-    const todayText = getTodayAsText();
 
+    const todayText = getTodayAsText();
 
     dateInput.min = todayText;
 
     form.addEventListener('submit', function (event) {
-
-        event.preventDefault();
 
         const inputs = [fromInput, toInput, dateInput];
         let isValid = true;
 
         inputs.forEach(function (input) {
             clearFieldError(input);
+
             if (input.value.trim() === '') {
                 showFieldError(input, 'This field is required.');
                 isValid = false;
             }
         });
 
-        if (isValid && fromInput.value.trim().toLowerCase() === toInput.value.trim().toLowerCase()) {
-            showFieldError(toInput, 'Destination must be different from the starting point.');
+        if (
+            isValid &&
+            fromInput.value.trim().toLowerCase() ===
+            toInput.value.trim().toLowerCase()
+        ) {
+            showFieldError(
+                toInput,
+                'Destination must be different from the starting point.'
+            );
+
             isValid = false;
         }
 
         if (isValid && dateInput.value < todayText) {
-            showFieldError(dateInput, 'Please choose today or a future date.');
+            showFieldError(
+                dateInput,
+                'Please choose today or a future date.'
+            );
+
             isValid = false;
         }
 
+        if (!isValid) {
+            event.preventDefault();
 
-        if (isValid && notice) {
-            notice.hidden = false;
-        } else if (notice) {
-            notice.hidden = true;
+            const firstInvalidInput = inputs.find(function (input) {
+                return input.classList.contains('is-invalid');
+            });
+
+            if (firstInvalidInput) {
+                firstInvalidInput.focus();
+            }
         }
+
+
     });
 }
+
 
 
 document.addEventListener('DOMContentLoaded', function () {

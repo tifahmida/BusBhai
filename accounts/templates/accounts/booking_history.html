@@ -1,0 +1,1303 @@
+{% extends "accounts/base_passenger.html" %}
+
+{% block title %}My Bookings | BusBhai{% endblock %}
+{% block page_name %}My Bookings{% endblock %}
+
+{% block page_css %}
+<style>
+    .bookings-page {
+        max-width: 1100px;
+        margin: 38px auto;
+        padding: 0 20px;
+        color: #0B1F3A;
+    }
+
+
+    .page-heading {
+        margin-bottom: 28px;
+    }
+
+    .page-heading h1 {
+        font-size: 30px;
+        color: #173B67;
+        margin-bottom: 9px;
+    }
+
+    .page-heading p {
+        color: #667085;
+        line-height: 1.6;
+    }
+
+
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-bottom: 28px;
+    }
+
+    .stat-card {
+        background: #fff;
+        padding: 22px;
+        border-radius: 13px;
+        box-shadow: 0 3px 15px rgba(0, 0, 0, 0.05);
+        border: 1px solid #edf0f4;
+        border-left: 4px solid #173B67;
+    }
+
+    .stat-card.confirmed {
+        border-left-color: #16834a;
+    }
+
+    .stat-card.pending {
+        border-left-color: #F58220;
+    }
+
+    .stat-card p {
+        color: #667085;
+        font-size: 13px;
+        margin-bottom: 10px;
+    }
+
+    .stat-card h2 {
+        font-size: 29px;
+        color: #0B1F3A;
+    }
+
+
+
+    .message-list {
+        margin-bottom: 22px;
+    }
+
+    .message {
+        padding: 13px 16px;
+        margin-bottom: 10px;
+        border-radius: 8px;
+        background: #eaf2ff;
+        color: #173B67;
+    }
+
+    .message.success {
+        background: #e6f7ed;
+        color: #16834a;
+    }
+
+    .message.error {
+        background: #fff0ee;
+        color: #c0392b;
+    }
+
+    .message.warning {
+        background: #fff6df;
+        color: #946200;
+    }
+
+
+
+    .filter-box {
+        background: #fff;
+        padding: 22px;
+        border-radius: 13px;
+        box-shadow: 0 3px 15px rgba(0, 0, 0, 0.05);
+        border: 1px solid #edf0f4;
+        margin-bottom: 28px;
+    }
+
+    .filter-box h2 {
+        font-size: 18px;
+        margin-bottom: 15px;
+        color: #173B67;
+    }
+
+    .filter-form {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .filter-form input,
+    .filter-form select {
+        padding: 12px;
+        border: 1px solid #dce2ea;
+        border-radius: 8px;
+        font-size: 14px;
+        background: #fff;
+        color: #0B1F3A;
+        min-height: 43px;
+    }
+
+    .filter-form input {
+        flex: 1;
+        min-width: 200px;
+    }
+
+    .filter-form select {
+        min-width: 155px;
+    }
+
+    .filter-form input:focus,
+    .filter-form select:focus,
+    .cancel-form textarea:focus {
+        outline: none;
+        border-color: #1769e0;
+        box-shadow: 0 0 0 3px rgba(23, 105, 224, 0.12);
+    }
+
+
+
+    .booking-card {
+        background: #fff;
+        border-radius: 14px;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+        margin-bottom: 22px;
+        overflow: hidden;
+        border: 1px solid #e9edf3;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .booking-card:hover {
+        box-shadow: 0 7px 22px rgba(11, 31, 58, 0.09);
+    }
+
+    .booking-top {
+        padding: 23px 25px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 15px;
+        flex-wrap: wrap;
+        border-bottom: 1px solid #edf0f4;
+    }
+
+    .booking-top h2 {
+        color: #173B67;
+        font-size: 21px;
+    }
+
+    .booking-reference {
+        color: #667085;
+        font-size: 13px;
+        margin-top: 8px;
+        overflow-wrap: anywhere;
+    }
+
+    .booking-date {
+        color: #667085;
+        font-size: 13px;
+        margin-top: 5px;
+    }
+
+
+
+    .status {
+        display: inline-block;
+        padding: 8px 13px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+        white-space: nowrap;
+    }
+
+    .status-pending {
+        background: #fff4d6;
+        color: #946200;
+    }
+
+    .status-confirmed {
+        background: #e6f7ed;
+        color: #16834a;
+    }
+
+    .status-cancelled {
+        background: #fff0ee;
+        color: #c0392b;
+    }
+
+    .status-expired {
+        background: #edf0f4;
+        color: #667085;
+    }
+
+
+
+    .route-section {
+        padding: 25px;
+    }
+
+    .route-details {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .route-location small {
+        display: block;
+        color: #667085;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        letter-spacing: 0.5px;
+    }
+
+    .route-location strong {
+        font-size: 20px;
+        color: #173B67;
+        overflow-wrap: anywhere;
+    }
+
+    .route-location.destination {
+        text-align: right;
+    }
+
+    .route-line {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #F58220;
+        font-size: 21px;
+    }
+
+    .route-line span {
+        width: 40px;
+        height: 2px;
+        background: #dce2ea;
+    }
+
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 13px;
+        padding: 0 25px 23px;
+    }
+
+    .summary-item {
+        background: #f5f8fc;
+        padding: 15px;
+        border-radius: 9px;
+        border: 1px solid #edf0f4;
+        min-width: 0;
+    }
+
+    .summary-item small {
+        display: block;
+        color: #667085;
+        font-size: 12px;
+        margin-bottom: 8px;
+    }
+
+    .summary-item strong {
+        font-size: 14px;
+        color: #173B67;
+        overflow-wrap: anywhere;
+    }
+
+
+    .booking-details {
+        border-top: 1px solid #edf0f4;
+    }
+
+    .details-toggle {
+        list-style: none;
+        cursor: pointer;
+        padding: 18px 25px;
+        color: #173B67;
+        font-size: 14px;
+        font-weight: bold;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        transition: background 0.2s;
+    }
+
+    .details-toggle:hover {
+        background: #f8fafc;
+    }
+
+    .details-toggle::-webkit-details-marker {
+        display: none;
+    }
+
+    .details-toggle::after {
+        content: "+";
+        font-size: 23px;
+        color: #F58220;
+    }
+
+    .booking-details[open] .details-toggle::after {
+        content: "−";
+    }
+
+    .details-content {
+        padding: 5px 25px 25px;
+        background: #fcfdff;
+    }
+
+    .section-heading {
+        font-size: 16px;
+        margin: 23px 0 12px;
+        color: #173B67;
+    }
+
+    .detail-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 12px 0;
+        border-bottom: 1px solid #edf0f4;
+    }
+
+    .detail-label {
+        color: #667085;
+        font-size: 14px;
+    }
+
+    .detail-row strong {
+        text-align: right;
+        overflow-wrap: anywhere;
+        font-size: 14px;
+    }
+
+
+    .seat-list,
+    .ticket-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 13px;
+        margin-top: 12px;
+    }
+
+    .seat-item,
+    .ticket-item {
+        border: 1px solid #e1e6ed;
+        border-radius: 10px;
+        padding: 16px;
+        background: #fff;
+        min-width: 0;
+    }
+
+    .seat-item p,
+    .ticket-item p {
+        margin: 8px 0;
+        color: #475467;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+        line-height: 1.5;
+    }
+
+    .ticket-item h4 {
+        margin-bottom: 12px;
+        color: #173B67;
+        font-size: 15px;
+    }
+
+    .muted {
+        color: #667085;
+        font-size: 14px;
+        padding: 10px 0;
+    }
+
+
+    .button {
+        display: inline-block;
+        text-align: center;
+        border: none;
+        cursor: pointer;
+        text-decoration: none;
+        padding: 11px 16px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: bold;
+        margin: 5px 5px 5px 0;
+        transition: background 0.2s, transform 0.2s;
+    }
+
+    .button:hover {
+        transform: translateY(-1px);
+    }
+
+    .button-primary {
+        background: #F58220;
+        color: #fff;
+    }
+
+    .button-primary:hover {
+        background: #df6f12;
+        color: #fff;
+    }
+
+    .button-secondary {
+        background: #173B67;
+        color: #fff;
+    }
+
+    .button-secondary:hover {
+        background: #0B1F3A;
+        color: #fff;
+    }
+
+    .button-danger {
+        background: #c0392b;
+        color: #fff;
+    }
+
+    .button-danger:hover {
+        background: #a93226;
+        color: #fff;
+    }
+
+
+
+    .cancel-form {
+        margin-top: 22px;
+        padding: 17px;
+        background: #fff8f7;
+        border: 1px solid #f4d5d1;
+        border-radius: 10px;
+    }
+
+    .cancel-form label {
+        display: block;
+        font-weight: bold;
+        font-size: 14px;
+        margin-bottom: 9px;
+        color: #0B1F3A;
+    }
+
+    .cancel-form textarea {
+        width: 100%;
+        min-height: 80px;
+        padding: 12px;
+        border: 1px solid #dce2ea;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 14px;
+        resize: vertical;
+        margin-bottom: 10px;
+        background: #fff;
+    }
+
+    .info-box {
+        margin-top: 18px;
+        padding: 16px;
+        background: #edf3fa;
+        border-radius: 9px;
+        line-height: 1.8;
+        color: #173B67;
+        overflow-wrap: anywhere;
+    }
+
+
+    .empty-state {
+        background: #fff;
+        padding: 48px 22px;
+        text-align: center;
+        border-radius: 14px;
+        border: 1px solid #edf0f4;
+        box-shadow: 0 3px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .empty-icon {
+        font-size: 42px;
+        margin-bottom: 15px;
+    }
+
+    .empty-state h2 {
+        margin-bottom: 12px;
+        color: #173B67;
+        font-size: 23px;
+    }
+
+    .empty-state p {
+        color: #667085;
+        margin-bottom: 20px;
+        line-height: 1.7;
+    }
+
+
+
+    @media (max-width: 750px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .summary-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .route-line span {
+            width: 25px;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .bookings-page {
+            margin: 25px auto;
+            padding: 0 14px;
+        }
+
+        .page-heading h1 {
+            font-size: 25px;
+        }
+
+        .route-details {
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .route-line {
+            display: none;
+        }
+
+        .route-location.destination {
+            text-align: left;
+        }
+
+        .seat-list,
+        .ticket-list {
+            grid-template-columns: 1fr;
+        }
+
+        .booking-top,
+        .route-section {
+            padding: 18px;
+        }
+
+        .summary-grid {
+            padding: 0 18px 18px;
+        }
+
+        .details-content {
+            padding: 5px 18px 20px;
+        }
+
+        .details-toggle {
+            padding: 16px 18px;
+        }
+
+        .detail-row {
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .detail-row strong {
+            text-align: left;
+        }
+
+        .filter-form {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .filter-form input,
+        .filter-form select {
+            width: 100%;
+            min-width: 0;
+        }
+
+        .filter-form .button {
+            margin-right: 0;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<main class="bookings-page">
+
+
+    <section class="page-heading">
+        <h1>My Journeys</h1>
+
+        <p>
+            Your travel plans, reservations and tickets,
+            all in one place.
+        </p>
+    </section>
+
+
+
+    {% if messages %}
+
+    <div class="message-list">
+
+        {% for message in messages %}
+
+        <p class="message {{ message.tags }}" role="alert">
+            {{ message }}
+        </p>
+
+        {% endfor %}
+
+    </div>
+
+    {% endif %}
+
+
+
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+
+            <p>Total Bookings</p>
+
+            <h2>{{ total_bookings }}</h2>
+
+        </div>
+
+
+        <div class="stat-card confirmed">
+
+            <p>Confirmed Bookings</p>
+
+            <h2>{{ confirmed_bookings }}</h2>
+
+        </div>
+
+
+        <div class="stat-card pending">
+
+            <p>Pending Payments</p>
+
+            <h2>{{ pending_bookings }}</h2>
+
+        </div>
+
+    </section>
+
+
+
+
+    <section class="filter-box">
+
+        <h2>Find Your Booking</h2>
+
+        <form method="GET" action="{% url 'accounts:my_bookings' %}" class="filter-form">
+
+            <input type="text" name="search" placeholder="Enter booking reference" value="{{ search_query }}">
+
+            <select name="status" id="booking-status" data-selected="{{ selected_status }}">
+
+                <option value="">All Statuses</option>
+
+                <option value="PENDING">Pending</option>
+
+                <option value="CONFIRMED">Confirmed</option>
+
+                <option value="CANCELLED">Cancelled</option>
+
+                <option value="EXPIRED">Expired</option>
+
+            </select>
+
+            <button type="submit" class="button button-secondary">
+                Search
+            </button>
+
+            <a href="{% url 'accounts:my_bookings' %}" class="button button-primary">
+                Clear
+            </a>
+
+        </form>
+
+    </section>
+
+
+
+
+    {% for booking in bookings %}
+
+    <article class="booking-card">
+
+
+
+        <div class="booking-top">
+
+            <div>
+
+                <h2>Booking #{{ booking.id }}</h2>
+
+                <p class="booking-reference">
+                    Reference: {{ booking.booking_reference }}
+                </p>
+
+                <p class="booking-date">
+                    Booked on {{ booking.created_at|date:"d M Y, h:i A" }}
+                </p>
+
+            </div>
+
+
+
+            <div>
+
+                {% if booking.booking_status == 'PENDING' %}
+
+                <span class="status status-pending">
+                    Pending Payment
+                </span>
+
+                {% elif booking.booking_status == 'CONFIRMED' %}
+
+                <span class="status status-confirmed">
+                    Confirmed
+                </span>
+
+                {% elif booking.booking_status == 'CANCELLED' %}
+
+                <span class="status status-cancelled">
+                    Cancelled
+                </span>
+
+                {% elif booking.booking_status == 'EXPIRED' %}
+
+                <span class="status status-expired">
+                    Expired
+                </span>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+
+
+        <div class="route-section">
+
+            <div class="route-details">
+
+                <div class="route-location">
+
+                    <small>FROM</small>
+
+                    <strong>
+                        {{ booking.trip.route.starting_point }}
+                    </strong>
+
+                </div>
+
+
+                <div class="route-line">
+
+                    <span></span>
+                    →
+                    <span></span>
+
+                </div>
+
+
+                <div class="route-location destination">
+
+                    <small>TO</small>
+
+                    <strong>
+                        {{ booking.trip.route.destination }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+
+        <div class="summary-grid">
+
+            <div class="summary-item">
+
+                <small>Bus</small>
+
+                <strong>
+                    {{ booking.trip.bus.bus_name }}
+                </strong>
+
+            </div>
+
+
+            <div class="summary-item">
+
+                <small>Departure</small>
+
+                <strong>
+                    {{ booking.trip.departure_time|date:"d M Y, h:i A" }}
+                </strong>
+
+            </div>
+
+
+            <div class="summary-item">
+
+                <small>Total Fare</small>
+
+                <strong>
+                    BDT {{ booking.total_fare }}
+                </strong>
+
+            </div>
+
+        </div>
+
+
+
+
+        <details class="booking-details">
+
+            <summary class="details-toggle">
+                View Booking Details
+            </summary>
+
+
+            <div class="details-content">
+
+
+
+
+                <h3 class="section-heading">
+                    Journey Details
+                </h3>
+
+
+                <div class="detail-row">
+
+                    <span class="detail-label">Bus Name</span>
+
+                    <strong>
+                        {{ booking.trip.bus.bus_name }}
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-row">
+
+                    <span class="detail-label">Bus Number</span>
+
+                    <strong>
+                        {{ booking.trip.bus.bus_number }}
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-row">
+
+                    <span class="detail-label">Bus Type</span>
+
+                    <strong>
+                        {{ booking.trip.bus.get_bus_type_display }}
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-row">
+
+                    <span class="detail-label">Departure</span>
+
+                    <strong>
+                        {{ booking.trip.departure_time|date:"d M Y, h:i A" }}
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-row">
+
+                    <span class="detail-label">Arrival</span>
+
+                    <strong>
+                        {{ booking.trip.arrival_time|date:"d M Y, h:i A" }}
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-row">
+
+                    <span class="detail-label">Booking Source</span>
+
+                    <strong>
+                        {{ booking.get_booking_source_display }}
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-row">
+
+                    <span class="detail-label">Total Fare</span>
+
+                    <strong>
+                        BDT {{ booking.total_fare }}
+                    </strong>
+
+                </div>
+
+
+
+
+                <h3 class="section-heading">
+                    Passenger and Seat Details
+                </h3>
+
+
+                <div class="detail-row">
+
+                    <span class="detail-label">Contact Passenger</span>
+
+                    <strong>
+                        {{ booking.passenger_name }}
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-row">
+
+                    <span class="detail-label">Contact Phone</span>
+
+                    <strong>
+                        {{ booking.passenger_phone }}
+                    </strong>
+
+                </div>
+
+
+                <div class="seat-list">
+
+                    {% for booked_seat in booking.booked_seats.all %}
+
+                    <div class="seat-item">
+
+                        <p>
+                            <strong>Seat:</strong>
+                            {{ booked_seat.seat.seat_number }}
+                        </p>
+
+                        <p>
+                            <strong>Passenger:</strong>
+                            {{ booked_seat.passenger_name|default:"Not provided" }}
+                        </p>
+
+                        <p>
+                            <strong>Gender:</strong>
+                            {{ booked_seat.get_passenger_gender_display|default:"Not provided" }}
+                        </p>
+
+                        <p>
+                            <strong>Seat Fare:</strong>
+                            BDT {{ booked_seat.fare }}
+                        </p>
+
+                    </div>
+
+                    {% empty %}
+
+                    <p class="muted">
+                        No seat records found.
+                    </p>
+
+                    {% endfor %}
+
+                </div>
+
+
+
+                <h3 class="section-heading">
+                    Payment History
+                </h3>
+
+
+                {% for payment in booking.payments.all %}
+
+                <div class="detail-row">
+
+                    <span class="detail-label">Payment Method</span>
+
+                    <strong>
+                        {{ payment.get_payment_method_display }}
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-row">
+
+                    <span class="detail-label">Payment Status</span>
+
+                    <strong>
+                        {{ payment.get_payment_status_display }}
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-row">
+
+                    <span class="detail-label">Transaction ID</span>
+
+                    <strong>
+                        {{ payment.transaction_id|default:"Not available" }}
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-row">
+
+                    <span class="detail-label">Payment Amount</span>
+
+                    <strong>
+                        BDT {{ payment.amount }}
+                    </strong>
+
+                </div>
+
+
+                {% empty %}
+
+                <p class="muted">
+                    No payment attempts recorded yet.
+                </p>
+
+                {% endfor %}
+
+
+
+                {% if booking.booking_status == 'CONFIRMED' %}
+
+                <h3 class="section-heading">
+                    Your E-Tickets
+                </h3>
+
+
+                <div class="ticket-list">
+
+                    {% for booked_seat in booking.booked_seats.all %}
+
+                    <div class="ticket-item">
+
+                        <h4>
+                            Ticket for {{ booked_seat.passenger_name|default:"Passenger" }}
+                        </h4>
+
+
+                        {% if booked_seat.ticket %}
+
+                        <p>
+                            <strong>Ticket Number:</strong>
+                            {{ booked_seat.ticket.ticket_number }}
+                        </p>
+
+                        <p>
+                            <strong>Ticket Status:</strong>
+                            {{ booked_seat.ticket.get_ticket_status_display }}
+                        </p>
+
+
+                        {% if booked_seat.ticket.ticket_status == 'ISSUED' %}
+
+                        <a href="{% url 'bookings:download_ticket' booked_seat.ticket.ticket_number %}"
+                            class="button button-secondary">
+                            Download PDF Ticket
+                        </a>
+
+                        {% endif %}
+
+
+                        {% else %}
+
+                        <p>
+                            Your ticket has not been generated yet.
+                        </p>
+
+                        {% endif %}
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                {% endif %}
+
+
+
+                {% if booking.booking_status == 'PENDING' %}
+
+                <div class="info-box">
+
+                    <p>
+                        Complete your payment before:
+
+                        <strong>
+                            {{ booking.payment_deadline|date:"d M Y, h:i A" }}
+                        </strong>
+                    </p>
+
+
+                    <a href="{% url 'payments:select_payment' booking.id %}" class="button button-primary">
+                        Resume Payment
+                    </a>
+
+                </div>
+
+                {% endif %}
+
+
+
+
+                {% if booking.booking_status == 'PENDING' or booking.booking_status == 'CONFIRMED' %}
+
+                <form method="POST" action="{% url 'accounts:cancel_booking' booking.id %}" class="cancel-form"
+                    onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+
+                    {% csrf_token %}
+
+                    <label for="reason-{{ booking.id }}">
+                        Cancellation Reason (Optional)
+                    </label>
+
+
+                    <textarea id="reason-{{ booking.id }}" name="reason"
+                        placeholder="Tell us why you want to cancel this booking..."></textarea>
+
+
+                    <button type="submit" class="button button-danger">
+                        Cancel Booking
+                    </button>
+
+                </form>
+
+                {% endif %}
+
+
+
+
+                {% if booking.booking_status == 'CANCELLED' %}
+
+                <div class="info-box">
+
+                    <strong>
+                        This booking was cancelled.
+                    </strong>
+
+
+                    {% if booking.cancellation %}
+
+                    <p>
+                        Cancelled on:
+
+                        {{ booking.cancellation.cancelled_at|date:"d M Y, h:i A" }}
+                    </p>
+
+
+                    <p>
+                        Reason:
+
+                        {{ booking.cancellation.reason|default:"Not provided" }}
+                    </p>
+
+                    {% endif %}
+
+                </div>
+
+                {% endif %}
+
+
+
+
+                {% if booking.booking_status == 'EXPIRED' %}
+
+                <div class="info-box">
+
+                    This booking has expired.
+
+                </div>
+
+                {% endif %}
+
+
+            </div>
+
+        </details>
+
+    </article>
+
+
+
+
+    {% empty %}
+
+    <section class="empty-state">
+
+        {% if search_query or selected_status %}
+
+        <div class="empty-icon">🔍</div>
+
+        <h2>No Matching Bookings</h2>
+
+        <p>
+            We couldn't find a booking matching your search.
+            Try changing your search or status filter.
+        </p>
+
+        <a href="{% url 'accounts:my_bookings' %}" class="button button-primary">
+            Show All Bookings
+        </a>
+
+
+        {% else %}
+
+        <div class="empty-icon">🚌</div>
+
+        <h2>Your Next Journey Awaits!</h2>
+
+        <p>
+            You haven't made any bus reservations yet.
+            Find a trip and start planning your journey.
+        </p>
+
+        <a href="{% url 'accounts:dashboard' %}#search" class="button button-primary">
+            Explore Bus Trips
+        </a>
+
+        {% endif %}
+
+    </section>
+
+    {% endfor %}
+
+</main>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+    /*
+       Keep the selected booking status visible
+       after the passenger searches or filters.
+    */
+
+    const statusBox = document.getElementById("booking-status");
+
+    if (statusBox) {
+        statusBox.value = statusBox.dataset.selected;
+    }
+</script>
+
+{% endblock %}

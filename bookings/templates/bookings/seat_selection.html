@@ -1,0 +1,930 @@
+{% extends "accounts/base_passenger.html" %}
+{% load static %}
+{% load l10n %}
+
+{% block title %}Select Your Seats | BusBhai{% endblock %}
+
+{% block page_name %}Select Seats{% endblock %}
+
+{% block page_css %}
+<style>
+    .seat-page {
+        padding-top: 30px;
+        padding-bottom: 45px;
+    }
+
+    .seat-page-heading {
+        margin-bottom: 22px;
+    }
+
+    .seat-page-heading h1 {
+        margin-bottom: 5px;
+        font-size: 1.7rem;
+        color: var(--blue);
+    }
+
+    .seat-page-heading p {
+        color: var(--gray);
+    }
+
+    .seat-back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        margin-bottom: 16px;
+        color: var(--blue);
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .seat-back-link:hover {
+        color: var(--orange);
+    }
+
+
+
+    .trip-summary-card {
+        margin-bottom: 24px;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 18px;
+    }
+
+    .info-label {
+        color: var(--gray);
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .info-value {
+        font-weight: 700;
+        color: var(--navy);
+    }
+
+    .info-sub {
+        display: block;
+        color: var(--gray);
+        font-size: 0.9rem;
+        font-weight: 400;
+    }
+
+    .info-value--fare {
+        font-size: 1.4rem;
+        color: var(--blue);
+    }
+
+
+    .seat-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+        gap: 24px;
+        align-items: start;
+    }
+
+    .seat-card h2,
+    .selection-summary h2 {
+        margin-bottom: 16px;
+        font-size: 1.25rem;
+        color: var(--blue);
+    }
+
+
+
+    .seat-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 20px;
+        margin-bottom: 22px;
+        padding: 0;
+        list-style: none;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.88rem;
+        font-weight: 600;
+    }
+
+    .legend-box {
+        width: 21px;
+        height: 21px;
+        border-radius: 6px;
+        flex-shrink: 0;
+    }
+
+    .legend-box--available {
+        background: var(--white);
+        border: 2px solid var(--blue-medium);
+    }
+
+    .legend-box--selected {
+        background: var(--orange);
+        border: 2px solid var(--orange);
+    }
+
+    .legend-box--booked {
+        background: #D9DFE8;
+        border: 2px solid #D9DFE8;
+    }
+
+    .legend-box--held {
+        background: #FFF0E0;
+        border: 2px dashed var(--orange);
+    }
+
+
+    .bus-body {
+        max-width: 420px;
+        margin: 0 auto;
+        padding: 18px 22px 24px;
+        background: var(--soft);
+        border: 3px solid var(--navy);
+        border-radius: 28px 28px 16px 16px;
+    }
+
+    .bus-front {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+        padding-bottom: 12px;
+        border-bottom: 2px dashed var(--border);
+        color: var(--gray);
+        font-size: 0.85rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+    }
+
+    .driver-box {
+        padding: 4px 12px;
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+    }
+
+
+    .seat-map {
+        display: grid;
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr)) 36px repeat(2, minmax(0, 1fr));
+        gap: 12px 10px;
+    }
+
+    .seat-aisle {
+        grid-column: 3;
+    }
+
+    .seat {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        width: 100%;
+        max-width: 60px;
+        height: 48px;
+        margin: 0 auto;
+        border-radius: 10px 10px 6px 6px;
+        font: inherit;
+        font-weight: 700;
+    }
+
+    .seat--available {
+        background: var(--white);
+        border: 2px solid var(--blue-medium);
+        color: var(--navy);
+        cursor: pointer;
+        transition: 0.15s ease;
+    }
+
+    .seat--available:hover {
+        background: var(--info-bg);
+        transform: translateY(-2px);
+    }
+
+    .seat.is-selected {
+        background: var(--orange);
+        border: 2px solid var(--orange);
+        color: var(--navy);
+    }
+
+    .seat--held {
+        background: #FFF0E0;
+        border: 2px dashed var(--orange);
+        color: #8A4300;
+        cursor: not-allowed;
+    }
+
+
+
+    .seat--booked {
+        background: #D9DFE8;
+        border: 2px solid #D9DFE8;
+        color: var(--navy);
+        cursor: not-allowed;
+    }
+
+    .seat-gender {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 17px;
+        height: 17px;
+        padding: 0 3px;
+        border-radius: 4px;
+        font-size: 10px;
+        font-weight: 800;
+        line-height: 1;
+    }
+
+    .seat--gender-male {
+        background: #E4EDF9;
+        border: 2px solid #9BB9E2;
+        color: #173B67;
+    }
+
+    .seat--gender-male .seat-gender {
+        background: #173B67;
+        color: #FFFFFF;
+    }
+
+    .seat--gender-female {
+        background: #FCE8F0;
+        border: 2px solid #E8A6C0;
+        color: #8B3157;
+    }
+
+    .seat--gender-female .seat-gender {
+        background: #A83D69;
+        color: #FFFFFF;
+    }
+
+    .seat--gender-other {
+        background: #E8F3EA;
+        border: 2px solid #A8D0B0;
+        color: #28633A;
+    }
+
+    .seat--gender-other .seat-gender {
+        background: #28633A;
+        color: #FFFFFF;
+    }
+
+    .seat:disabled {
+        cursor: not-allowed;
+        opacity: 1;
+    }
+
+    .seat-empty {
+        text-align: center;
+        color: var(--gray);
+    }
+
+    .gender-explanation {
+        margin-top: 16px;
+        color: var(--gray);
+        font-size: 0.85rem;
+        line-height: 1.6;
+    }
+
+
+
+    .selection-summary {
+        position: sticky;
+        top: 90px;
+    }
+
+    .empty-selection {
+        margin-bottom: 12px;
+        color: var(--gray);
+    }
+
+    .selected-seat-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+        padding: 0;
+        list-style: none;
+    }
+
+    .selected-seat-chip {
+        padding: 4px 12px;
+        background: #FFF0E0;
+        border: 1px solid var(--orange);
+        border-radius: 999px;
+        font-weight: 700;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .summary-total strong {
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: var(--blue);
+    }
+
+    .continue-area {
+        margin-top: 18px;
+    }
+
+    .continue-area .message {
+        margin-top: 12px;
+        margin-bottom: 0;
+    }
+
+    .continue-button:disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
+
+    .message-list {
+        margin-bottom: 20px;
+    }
+
+
+
+    @media (max-width: 900px) {
+        .seat-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .selection-summary {
+            position: static;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .seat-page {
+            padding-top: 20px;
+        }
+
+        .info-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 480px) {
+        .bus-body {
+            padding: 14px;
+        }
+
+        .seat-map {
+            grid-template-columns:
+                repeat(2, minmax(0, 1fr)) 24px repeat(2, minmax(0, 1fr));
+            gap: 10px 6px;
+        }
+
+        .seat {
+            height: 44px;
+            font-size: 0.85rem;
+        }
+
+        .seat-gender {
+            min-width: 15px;
+            height: 15px;
+            font-size: 9px;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<main class="page seat-page">
+
+
+
+    <a href="{% url 'accounts:dashboard' %}" class="seat-back-link">
+        <span aria-hidden="true">&larr;</span>
+        Back to Dashboard
+    </a>
+
+    <div class="seat-page-heading">
+        <h1>Select Your Seats</h1>
+
+        <p>
+            Choose one or more available seats for your journey.
+            Check the gender indicators to see who has booked nearby seats.
+        </p>
+    </div>
+
+
+
+
+    {% if messages %}
+    <div class="message-list">
+        {% for message in messages %}
+        <p class="message message--{{ message.tags }}" role="alert">
+            {{ message }}
+        </p>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+
+
+
+    <section class="card trip-summary-card">
+
+        <div class="route-display">
+
+            <span>{{ trip.route.starting_point }}</span>
+
+            <svg class="route-arrow" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+
+                <path d="M4 12h16M14 6l6 6-6 6"></path>
+
+            </svg>
+
+            <span>{{ trip.route.destination }}</span>
+
+        </div>
+
+
+        <dl class="info-grid">
+
+            <div>
+                <dt class="info-label">Bus</dt>
+                <dd class="info-value">
+                    {{ trip.bus.bus_name }}
+                    <span class="info-sub">
+                        Bus No: {{ trip.bus.bus_number }}
+                    </span>
+                </dd>
+            </div>
+
+            <div>
+                <dt class="info-label">Bus Type</dt>
+                <dd class="info-value">
+                    {{ trip.bus.get_bus_type_display }}
+                </dd>
+            </div>
+
+            <div>
+                <dt class="info-label">Departure</dt>
+                <dd class="info-value">
+                    {{ trip.departure_time|date:"h:i A" }}
+                    <span class="info-sub">
+                        {{ trip.departure_time|date:"d M Y" }}
+                    </span>
+                </dd>
+            </div>
+
+            <div>
+                <dt class="info-label">Arrival</dt>
+                <dd class="info-value">
+                    {{ trip.arrival_time|date:"h:i A" }}
+                    <span class="info-sub">
+                        {{ trip.arrival_time|date:"d M Y" }}
+                    </span>
+                </dd>
+            </div>
+
+            <div>
+                <dt class="info-label">Fare Per Seat</dt>
+                <dd class="info-value info-value--fare">
+                    &#2547; {{ trip.fare|floatformat:"-2" }}
+                </dd>
+            </div>
+
+        </dl>
+
+    </section>
+
+
+
+
+    <form method="POST" action="{% url 'bookings:select_seats' trip.id %}" id="seat-selection-form">
+
+        {% csrf_token %}
+
+        <div class="seat-layout">
+
+
+
+            <section class="card seat-card">
+
+                <h2>Choose Your Seats</h2>
+
+
+
+                <ul class="seat-legend">
+
+                    <li class="legend-item">
+                        <span class="legend-box legend-box--available"></span>
+                        Available
+                    </li>
+
+                    <li class="legend-item">
+                        <span class="legend-box legend-box--selected"></span>
+                        Selected
+                    </li>
+
+                    <li class="legend-item">
+                        <span class="legend-box legend-box--booked"></span>
+                        Booked
+                    </li>
+
+                    <li class="legend-item">
+                        <span class="legend-box legend-box--held"></span>
+                        Temporarily held
+                    </li>
+
+                </ul>
+
+
+                {% if seats %}
+
+                <div class="bus-body">
+
+                    <div class="bus-front">
+                        <span>FRONT</span>
+
+                        <span class="driver-box">
+                            Driver Area
+                        </span>
+                    </div>
+
+
+                    <div class="seat-map" id="seat-map" data-fare="{{ trip.fare|unlocalize }}">
+
+                        {% for seat in seats %}
+
+                        {% if forloop.counter0|add:"2"|divisibleby:4 %}
+                        <div class="seat-aisle" aria-hidden="true"></div>
+                        {% endif %}
+
+
+                        {% if seat.availability == 'AVAILABLE' %}
+
+                        <button type="button" class="seat seat--available" data-seat-id="{{ seat.id }}"
+                            data-seat-number="{{ seat.seat_number }}" aria-pressed="false"
+                            aria-label="Seat {{ seat.seat_number }}, available">
+
+                            {{ seat.seat_number }}
+
+                        </button>
+
+
+                        {% elif seat.availability == 'BOOKED' %}
+
+                        {% if seat.booked_gender == 'MALE' %}
+
+                        <button type="button" class="seat seat--booked seat--gender-male" disabled
+                            title="Booked - Male passenger"
+                            aria-label="Seat {{ seat.seat_number }}, booked, male passenger">
+
+                            {{ seat.seat_number }}
+                            <span class="seat-gender">M</span>
+
+                        </button>
+
+                        {% elif seat.booked_gender == 'FEMALE' %}
+
+                        <button type="button" class="seat seat--booked seat--gender-female" disabled
+                            title="Booked - Female passenger"
+                            aria-label="Seat {{ seat.seat_number }}, booked, female passenger">
+
+                            {{ seat.seat_number }}
+                            <span class="seat-gender">F</span>
+
+                        </button>
+
+                        {% elif seat.booked_gender == 'OTHER' %}
+
+                        <button type="button" class="seat seat--booked seat--gender-other" disabled
+                            title="Booked - Other gender"
+                            aria-label="Seat {{ seat.seat_number }}, booked, other gender">
+
+                            {{ seat.seat_number }}
+                            <span class="seat-gender">O</span>
+
+                        </button>
+
+                        {% else %}
+
+                        <button type="button" class="seat seat--booked" disabled title="Booked"
+                            aria-label="Seat {{ seat.seat_number }}, booked">
+
+                            {{ seat.seat_number }}
+
+                        </button>
+
+                        {% endif %}
+
+
+                        {% else %}
+
+                        <button type="button" class="seat seat--held" disabled
+                            title="Temporarily held by another passenger"
+                            aria-label="Seat {{ seat.seat_number }}, temporarily held">
+
+                            {{ seat.seat_number }}
+
+                        </button>
+
+                        {% endif %}
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+
+
+
+                <p class="gender-explanation">
+
+                    Gender indicators show the gender selected by passengers
+                    who have booked the displayed seats.
+
+                    <br>
+
+                    <strong>M</strong> = Male,
+                    <strong>F</strong> = Female,
+                    <strong>O</strong> = Other.
+
+                    <br>
+
+                    These indicators are provided for information only.
+                    Passengers are free to choose any available seat.
+
+                </p>
+
+
+                {% else %}
+
+                <p class="seat-empty">
+                    No seats are available to show for this bus.
+                </p>
+
+                {% endif %}
+
+            </section>
+
+
+
+
+            <aside class="card selection-summary" aria-live="polite">
+
+                <h2>Your Selection</h2>
+
+                <p class="empty-selection" id="empty-selection">
+                    No seats selected yet.
+                    Tap an available seat in the bus layout to choose it.
+                </p>
+
+
+                <ul class="selected-seat-list" id="selected-seat-list" aria-label="Selected seats">
+                </ul>
+
+
+                <div class="summary-row">
+                    <span>Selected Seats</span>
+                    <strong id="selected-count">0</strong>
+                </div>
+
+
+                <div class="summary-row">
+                    <span>Fare Per Seat</span>
+                    <strong>
+                        &#2547; {{ trip.fare|floatformat:2 }}
+                    </strong>
+                </div>
+
+
+                <div class="summary-row summary-total">
+                    <span>Total Fare</span>
+                    <strong id="total-fare">
+                        &#2547; 0
+                    </strong>
+                </div>
+
+
+                <div class="continue-area">
+
+                    <button type="submit" id="continue-button" class="btn btn-primary btn-block continue-button"
+                        disabled>
+
+                        Hold Selected Seats
+
+                    </button>
+
+
+                    <p class="message message--info">
+                        Your selected seats will be checked and,
+                        if available, temporarily held for 15 minutes.
+                    </p>
+
+                </div>
+
+            </aside>
+
+        </div>
+
+    </form>
+
+</main>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+    function setupSeatSelection() {
+
+        const seatMap = document.getElementById('seat-map');
+
+        if (!seatMap) {
+            return;
+        }
+
+        const form = document.getElementById('seat-selection-form');
+        const continueButton = document.getElementById('continue-button');
+
+        const farePerSeat = Number(seatMap.dataset.fare);
+
+        const seatButtons = seatMap.querySelectorAll('.seat--available');
+
+        const countElement = document.getElementById('selected-count');
+        const totalElement = document.getElementById('total-fare');
+
+        const listElement = document.getElementById('selected-seat-list');
+        const emptyMessage = document.getElementById('empty-selection');
+
+        let selectedSeats = [];
+
+
+
+        function formatTaka(amount) {
+
+            return '\u09F3 ' + amount.toLocaleString('en-US', {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 2
+            });
+
+        }
+
+
+
+
+        function updateSummary() {
+
+            selectedSeats.sort(function (a, b) {
+
+                return a.number.localeCompare(
+                    b.number,
+                    undefined,
+                    { numeric: true }
+                );
+
+            });
+
+            listElement.innerHTML = '';
+
+            selectedSeats.forEach(function (seat) {
+
+                const chip = document.createElement('li');
+
+                chip.className = 'selected-seat-chip';
+                chip.textContent = seat.number;
+
+                listElement.appendChild(chip);
+
+            });
+
+            countElement.textContent = selectedSeats.length;
+
+            totalElement.textContent = formatTaka(
+                selectedSeats.length * farePerSeat
+            );
+
+            emptyMessage.hidden = selectedSeats.length > 0;
+
+            continueButton.disabled = selectedSeats.length === 0;
+
+        }
+
+
+
+
+        function toggleSeat(button) {
+
+            const seatId = button.dataset.seatId;
+
+            const index = selectedSeats.findIndex(function (seat) {
+                return seat.id === seatId;
+            });
+
+
+            if (index === -1) {
+
+                selectedSeats.push({
+                    id: seatId,
+                    number: button.dataset.seatNumber
+                });
+
+                button.classList.add('is-selected');
+                button.setAttribute('aria-pressed', 'true');
+
+            } else {
+
+                selectedSeats.splice(index, 1);
+
+                button.classList.remove('is-selected');
+                button.setAttribute('aria-pressed', 'false');
+
+            }
+
+            updateSummary();
+
+        }
+
+
+
+
+        seatButtons.forEach(function (button) {
+
+            button.addEventListener('click', function () {
+                toggleSeat(button);
+            });
+
+        });
+
+
+
+
+        form.addEventListener('submit', function (event) {
+
+            if (selectedSeats.length === 0) {
+
+                event.preventDefault();
+                return;
+
+            }
+
+
+
+
+            form.querySelectorAll('input[name="seat_ids"]').forEach(
+                function (input) {
+                    input.remove();
+                }
+            );
+
+
+
+
+            selectedSeats.forEach(function (seat) {
+
+                const hiddenInput = document.createElement('input');
+
+                hiddenInput.type = 'hidden';
+                hiddenInput.name = 'seat_ids';
+                hiddenInput.value = seat.id;
+
+                form.appendChild(hiddenInput);
+
+            });
+
+
+            continueButton.disabled = true;
+            continueButton.textContent = 'Checking availability...';
+
+        });
+
+
+
+
+        updateSummary();
+
+    }
+
+
+    document.addEventListener(
+        'DOMContentLoaded',
+        setupSeatSelection
+    );
+</script>
+
+{% endblock %}

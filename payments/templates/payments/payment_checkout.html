@@ -1,0 +1,335 @@
+{% extends "accounts/base_passenger.html" %}
+{% load static %}
+
+{% block title %}Payment Checkout | BusBhai{% endblock %}
+{% block page_name %}Payment Checkout{% endblock %}
+
+{% block page_css %}
+<style>
+    .pc-page {
+        max-width: 1100px;
+        width: calc(100% - 40px);
+        margin: 35px auto;
+        color: #173B67;
+    }
+
+    .pc-heading {
+        margin-bottom: 25px;
+    }
+
+    .pc-heading h1 {
+        margin: 0 0 8px;
+        font-size: 28px;
+    }
+
+    .pc-heading p {
+        color: #6b7a8e;
+        margin: 0;
+    }
+
+    .pc-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+        gap: 25px;
+        align-items: start;
+    }
+
+    .pc-card {
+        background: white;
+        border: 1px solid #e3e9f0;
+        border-radius: 14px;
+        padding: 24px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 15px rgba(23, 59, 103, 0.04);
+    }
+
+    .pc-card h2 {
+        font-size: 19px;
+        margin: 0 0 20px;
+    }
+
+    .pc-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 12px 0;
+        border-bottom: 1px solid #edf0f4;
+        font-size: 14px;
+    }
+
+    .pc-row strong {
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    .pc-total {
+        color: #1268ad;
+        font-size: 21px;
+        font-weight: 700;
+    }
+
+    .pc-seat-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+    }
+
+    .pc-seat {
+        background: #eaf3fc;
+        color: #1763a6;
+        border-radius: 6px;
+        padding: 7px 11px;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .pc-payment-option {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border: 1px solid #dce4ed;
+        border-radius: 9px;
+        padding: 14px;
+        margin-bottom: 11px;
+        cursor: pointer;
+    }
+
+    .pc-payment-option:hover {
+        border-color: #2878c7;
+        background: #f7fbff;
+    }
+
+    .pc-payment-option input {
+        width: 17px;
+        height: 17px;
+        accent-color: #176bb3;
+    }
+
+    .pc-payment-option small {
+        display: block;
+        color: #758397;
+        margin-top: 3px;
+        font-size: 12px;
+    }
+
+    .pc-notice,
+    .pc-demo {
+        border-radius: 9px;
+        padding: 14px;
+        font-size: 13px;
+        line-height: 1.6;
+        margin-bottom: 18px;
+    }
+
+    .pc-notice {
+        background: #fff8e8;
+        border: 1px solid #f1d99b;
+        color: #795817;
+    }
+
+    .pc-demo {
+        background: #edf6ff;
+        border: 1px solid #cfe4f8;
+        color: #285a83;
+    }
+
+    .pc-button {
+        width: 100%;
+        border: none;
+        border-radius: 9px;
+        padding: 13px;
+        background: #168451;
+        color: white;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        margin-top: 10px;
+    }
+
+    .pc-button:hover {
+        background: #106b40;
+    }
+
+    .pc-fail-button {
+        background: #d9534f;
+    }
+
+    .pc-fail-button:hover {
+        background: #b83d39;
+    }
+
+    .pc-back {
+        display: inline-block;
+        margin-top: 14px;
+        color: #176bb3;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    @media (max-width: 800px) {
+        .pc-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .pc-page {
+            width: calc(100% - 28px);
+        }
+
+        .pc-card {
+            padding: 19px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="pc-page">
+
+    <div class="pc-heading">
+        <h1>Complete Your Payment</h1>
+        <p>Choose a payment method to confirm your BusBhai booking.</p>
+    </div>
+
+    <!-- Messages from Django -->
+    {% if messages %}
+    {% for message in messages %}
+    <div class="pc-notice" role="alert">{{ message }}</div>
+    {% endfor %}
+    {% endif %}
+
+    <div class="pc-layout">
+
+        <div>
+
+            <div class="pc-card">
+
+                <h2>Select Payment Method</h2>
+
+                <div class="pc-demo">
+                    <strong>Demo Payment System</strong><br>
+                    This is a simulated payment gateway for the BusBhai
+                    university project. No real money will be transferred.
+                </div>
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    {% for method, label in payment_methods %}
+                    {% if method != "CASH" %}
+
+                    <label class="pc-payment-option">
+                        <input type="radio" name="payment_method" value="{{ method }}" required>
+                        <span>
+                            <strong>{{ label }}</strong>
+                            <small>Simulated {{ label }} payment</small>
+                        </span>
+                    </label>
+
+                    {% endif %}
+                    {% endfor %}
+
+                    <button type="submit" name="outcome" value="SUCCESS" class="pc-button">
+                        Simulate Successful Payment
+                    </button>
+
+                    <button type="submit" name="outcome" value="FAILED" class="pc-button pc-fail-button">
+                        Simulate Failed Payment
+                    </button>
+
+                </form>
+
+            </div>
+
+            <a href="{% url 'accounts:booking_history' %}" class="pc-back">
+                ← Return to Booking History
+            </a>
+
+        </div>
+
+
+        <aside>
+
+            <div class="pc-card">
+
+                <h2>Booking Summary</h2>
+
+                <div class="pc-row">
+                    <span>Booking Reference</span>
+                    <strong>{{ booking.booking_reference|default:booking.id }}</strong>
+                </div>
+
+                <div class="pc-row">
+                    <span>Passenger Contact</span>
+                    <strong>{{ booking.passenger_name }}</strong>
+                </div>
+
+                <div class="pc-row">
+                    <span>Phone Number</span>
+                    <strong>{{ booking.passenger_phone }}</strong>
+                </div>
+
+                <div class="pc-row">
+                    <span>Bus</span>
+                    <strong>{{ booking.trip.bus }}</strong>
+                </div>
+
+                <div class="pc-row">
+                    <span>Route</span>
+                    <strong>{{ booking.trip.route }}</strong>
+                </div>
+
+                <div class="pc-row">
+                    <span>Departure</span>
+                    <strong>{{ booking.trip.departure_time|date:"d M Y, h:i A" }}</strong>
+                </div>
+
+                <p><strong>Selected Seats</strong></p>
+
+                <div class="pc-seat-list">
+                    {% for booked_seat in booked_seats %}
+                    <span class="pc-seat">{{ booked_seat.seat.seat_number }}</span>
+                    {% empty %}
+                    <span>No active seats found.</span>
+                    {% endfor %}
+                </div>
+
+                <div class="pc-row">
+                    <span>Total Passengers</span>
+                    <strong>{{ booked_seats|length }}</strong>
+                </div>
+
+                <div class="pc-row">
+                    <span>Booking Status</span>
+                    <strong>{{ booking.booking_status }}</strong>
+                </div>
+
+                <div class="pc-row">
+                    <span>Payment Deadline</span>
+                    <strong>{{ booking.payment_deadline|date:"d M Y, h:i A" }}</strong>
+                </div>
+
+                <div class="pc-row">
+                    <span>Total Amount</span>
+                    <span class="pc-total">৳{{ booking.total_fare|floatformat:2 }}</span>
+                </div>
+
+            </div>
+
+            <div class="pc-notice">
+                <strong>Important:</strong><br>
+                Complete payment before the displayed deadline. If you
+                leave this page, you can resume payment from Booking
+                History while the booking remains valid.
+            </div>
+
+        </aside>
+
+    </div>
+
+</div>
+
+{% endblock %}

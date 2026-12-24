@@ -1,0 +1,227 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Ticket Verification | BusBhai</title>
+
+    <link rel="icon" type="image/svg+xml" href="{% static 'images/busbhai-icon.svg' %}">
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <style>
+        .verification-page {
+            max-width: 850px;
+            margin: 45px auto;
+            padding: 20px;
+        }
+
+        .verification-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .verification-header h1 {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .verification-header p {
+            color: #64748b;
+            font-size: 16px;
+        }
+
+        .verification-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .verification-card label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .verification-card input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+            margin-bottom: 20px;
+            box-sizing: border-box;
+        }
+
+        .verification-card input:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        .verify-button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .verify-button:hover {
+            background: #1d4ed8;
+        }
+
+        .verification-note {
+            margin-top: 20px;
+            padding: 15px;
+            background: #eff6ff;
+            border-radius: 8px;
+            color: #1e40af;
+            font-size: 14px;
+        }
+
+        .verification-messages {
+            margin-bottom: 20px;
+        }
+
+        .verification-message {
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            background: #f1f5f9;
+        }
+
+        .ticket-result {
+            margin-top: 25px;
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+        }
+
+        .ticket-result h2 {
+            margin-top: 0;
+        }
+
+        .ticket-result p {
+            margin: 10px 0;
+        }
+
+        @media (max-width: 600px) {
+            .verification-page {
+                margin: 20px auto;
+                padding: 15px;
+            }
+
+            .verification-card {
+                padding: 20px;
+            }
+
+            .verification-header h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="verification-page">
+
+        <section class="verification-header">
+
+            <h1>QR Ticket Verification</h1>
+
+            <p>
+                Verify passenger tickets before allowing them
+                to board the bus.
+            </p>
+
+        </section>
+
+        <section class="verification-card">
+
+            <h2>Verify a Ticket</h2>
+
+            <p>
+                Enter the unique QR token printed inside
+                the passenger's electronic ticket.
+            </p>
+
+            {% if messages %}
+            <div class="verification-messages">
+
+                {% for message in messages %}
+                <div class="verification-message">
+                    {{ message }}
+                </div>
+                {% endfor %}
+
+            </div>
+            {% endif %}
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                <label for="qr_token">
+                    Ticket QR Token
+                </label>
+
+                <input type="text" id="qr_token" name="qr_token" placeholder="Enter or paste the QR token" required>
+
+                <button type="submit" class="verify-button">
+                    Verify Ticket
+                </button>
+
+            </form>
+
+            <div class="verification-note">
+                <strong>Note:</strong>
+                Only authorized staff should verify tickets.
+                A ticket should not be accepted more than once.
+            </div>
+
+            {% if ticket %}
+            <div class="ticket-result">
+
+                <h2>Ticket Information</h2>
+
+                <p>
+                    <strong>Ticket Number:</strong>
+                    {{ ticket.ticket_number }}
+                </p>
+
+                <p>
+                    <strong>Passenger:</strong>
+                    {{ ticket.booking_seat.passenger_name }}
+                </p>
+
+                <p>
+                    <strong>Seat:</strong>
+                    {{ ticket.booking_seat.seat.seat_number }}
+                </p>
+
+                <p>
+                    <strong>Ticket Status:</strong>
+                    {{ ticket.ticket_status }}
+                </p>
+
+            </div>
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</body>
+
+</html>

@@ -45,12 +45,12 @@ def generate_ticket_pdf(ticket):
 
     story = []
 
-    # Header
+    
     story.append(Paragraph("BusBhai", title_style))
     story.append(Paragraph("Electronic Bus Ticket", styles["Heading2"]))
     story.append(Spacer(1, 15))
 
-    # Related database information
+    
     booking_seat = ticket.booking_seat
     booking = booking_seat.booking
     trip = booking_seat.trip
@@ -91,7 +91,7 @@ def generate_ticket_pdf(ticket):
     story.append(table)
     story.append(Spacer(1, 20))
 
-    # QR Code
+    
     qr_buffer = generate_ticket_qr(ticket.qr_token)
 
     qr_image = Image(qr_buffer, width=40 * mm, height=40 * mm)

@@ -1,0 +1,301 @@
+{% extends "accounts/base_passenger.html" %}
+
+{% block title %}Book Your Ticket | BusBhai{% endblock %}
+{% block page_name %}Book Your Ticket{% endblock %}
+
+{% block page_css %}
+<style>
+    .booking-page {
+        max-width: 1100px;
+        margin: 35px auto;
+        padding: 0 22px;
+        color: #173B67;
+    }
+
+    .booking-heading {
+        margin-bottom: 25px;
+    }
+
+    .booking-heading h1 {
+        font-size: 30px;
+        margin-bottom: 10px;
+    }
+
+    .booking-heading p {
+        color: #667085;
+        line-height: 1.7;
+    }
+
+    .booking-panel {
+        background: #fff;
+        border: 1px solid #e5eaf0;
+        border-radius: 15px;
+        padding: 28px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, .045);
+        margin-bottom: 24px;
+    }
+
+    .booking-panel h2 {
+        font-size: 22px;
+        margin-bottom: 8px;
+    }
+
+    .panel-description {
+        color: #667085;
+        margin-bottom: 24px;
+        line-height: 1.6;
+    }
+
+    .booking-form {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 9px;
+        font-size: 14px;
+    }
+
+    .form-group input {
+        width: 100%;
+        box-sizing: border-box;
+        min-height: 48px;
+        padding: 12px;
+        border: 1px solid #d8e0e9;
+        border-radius: 8px;
+        font: inherit;
+        color: #173B67;
+        background: #fff;
+    }
+
+    .form-group input:focus {
+        outline: none;
+        border-color: #1769e0;
+        box-shadow: 0 0 0 3px rgba(23, 105, 224, .12);
+    }
+
+    .search-button {
+        grid-column: 1 / -1;
+        justify-self: start;
+        padding: 14px 28px;
+        border: none;
+        border-radius: 8px;
+        background: #F58220;
+        color: white;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .search-button:hover {
+        background: #df6f12;
+    }
+
+    .booking-steps {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 15px;
+        margin-top: 22px;
+    }
+
+    .step {
+        background: #f5f8fc;
+        border: 1px solid #e8edf4;
+        border-radius: 11px;
+        padding: 19px;
+    }
+
+    .step-number {
+        width: 34px;
+        height: 34px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 50%;
+        background: #e3edfb;
+        color: #173B67;
+        font-weight: 700;
+        margin-bottom: 13px;
+    }
+
+    .step strong {
+        display: block;
+        margin-bottom: 8px;
+    }
+
+    .step p {
+        color: #667085;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .booking-notice {
+        background: #fff8eb;
+        border: 1px solid #f3dfba;
+        border-radius: 9px;
+        padding: 17px;
+        color: #805400;
+        line-height: 1.7;
+        margin-top: 22px;
+    }
+
+    .history-link {
+        display: inline-block;
+        color: #1769c2;
+        font-weight: 600;
+        text-decoration: none;
+        margin-top: 8px;
+    }
+
+    .history-link:hover {
+        text-decoration: underline;
+    }
+
+    @media(max-width: 750px) {
+        .booking-form {
+            grid-template-columns: 1fr;
+        }
+
+        .search-button {
+            width: 100%;
+        }
+
+        .booking-steps {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media(max-width: 480px) {
+        .booking-page {
+            padding: 0 14px;
+        }
+
+        .booking-panel {
+            padding: 19px;
+        }
+
+        .booking-heading h1 {
+            font-size: 25px;
+        }
+
+        .booking-steps {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<main class="booking-page">
+
+    <section class="booking-heading">
+        <h1>Book Your Bus Ticket</h1>
+        <p>
+            Plan your journey with BusBhai. Search available buses,
+            select your preferred seats and complete your payment.
+        </p>
+    </section>
+
+    <section class="booking-panel">
+
+        <h2>Find Your Journey</h2>
+
+        <p class="panel-description">
+            Enter your starting point, destination and travel date
+            to find available bus trips.
+        </p>
+
+        <form method="GET" action="{% url 'buses:search_trips' %}" class="booking-form">
+
+            <div class="form-group">
+                <label for="origin">Starting Point</label>
+                <input type="text" id="origin" name="origin" placeholder="e.g. Sylhet" required>
+            </div>
+
+            <div class="form-group">
+                <label for="destination">Destination</label>
+                <input type="text" id="destination" name="destination" placeholder="e.g. Dhaka" required>
+            </div>
+
+            <div class="form-group">
+                <label for="travel_date">Journey Date</label>
+                <input type="date" id="travel_date" name="travel_date" min="{% now 'Y-m-d' %}" required>
+            </div>
+
+            <button type="submit" class="search-button">
+                Search Available Buses
+            </button>
+
+        </form>
+
+    </section>
+
+    <section class="booking-panel">
+
+        <h2>Your Booking Journey</h2>
+
+        <p class="panel-description">
+            After finding your bus, complete these steps to reserve
+            your ticket.
+        </p>
+
+        <div class="booking-steps">
+
+            <div class="step">
+                <div class="step-number">1</div>
+                <strong>Choose Your Bus</strong>
+                <p>
+                    Compare available trips, departure times and fares.
+                </p>
+            </div>
+
+            <div class="step">
+                <div class="step-number">2</div>
+                <strong>Select Your Seats</strong>
+                <p>
+                    View the interactive seat layout and select available seats.
+                    Selected seats are temporarily held for 15 minutes.
+                </p>
+            </div>
+
+            <div class="step">
+                <div class="step-number">3</div>
+                <strong>Passenger Details</strong>
+                <p>
+                    Enter each passenger's name and gender before confirming
+                    the booking details.
+                </p>
+            </div>
+
+            <div class="step">
+                <div class="step-number">4</div>
+                <strong>Complete Payment</strong>
+                <p>
+                    Use the simulated bKash, Nagad, Rocket or card payment
+                    interface to complete your booking.
+                </p>
+            </div>
+
+        </div>
+
+        <div class="booking-notice">
+            <strong>Remember:</strong>
+            Your selected seats are held for 15 minutes.
+            Complete the booking and payment within the allowed time.
+            If payment is interrupted, check your pending booking in
+            Booking History to resume payment before its deadline.
+        </div>
+
+        <a href="{% url 'accounts:booking_history' %}" class="history-link">
+            View your previous and pending bookings →
+        </a>
+
+    </section>
+
+</main>
+
+{% endblock %}
